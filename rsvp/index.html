@@ -638,8 +638,8 @@
               </div>
             </div>
 
-            <!-- Guests & Dietary -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Guests -->
+            <div>
               <div>
                 <label for="rsvpGuests" class="block text-xs uppercase tracking-[0.16em] text-maroon-900 font-semibold mb-1.5">Number of Guests</label>
                 <select id="rsvpGuests" class="w-full px-4 py-3 rounded-xl bg-white border border-gold-500/40 focus:outline-none focus:border-maroon-900 text-sm">
@@ -649,14 +649,6 @@
                   <option value="4">4 Guests</option>
                   <option value="5">5 Guests</option>
                   <option value="6">6+ Guests (Family)</option>
-                </select>
-              </div>
-              <div>
-                <label for="rsvpDiet" class="block text-xs uppercase tracking-[0.16em] text-maroon-900 font-semibold mb-1.5">Meal Preference</label>
-                <select id="rsvpDiet" class="w-full px-4 py-3 rounded-xl bg-white border border-gold-500/40 focus:outline-none focus:border-maroon-900 text-sm">
-                  <option value="Vegetarian">Pure Vegetarian</option>
-                  <option value="Jain Vegetarian">Jain Vegetarian</option>
-                  <option value="Non-Vegetarian">Vegetarian &amp; Non-Vegetarian</option>
                 </select>
               </div>
             </div>
@@ -1073,7 +1065,7 @@
         : `Thank You for Your Warm Wishes, ${saved.name}`;
 
       document.getElementById('rsvpSuccessSummary').textContent = saved.attending === 'yes'
-        ? `Reserved for ${saved.guests} guest${saved.guests > 1 ? 's' : ''} (${saved.diet}) · Chandigarh, 27–28 Jan 2027.`
+        ? `Reserved for ${saved.guests} guest${saved.guests > 1 ? 's' : ''} · Chandigarh, 27–28 Jan 2027.`
         : 'We will miss you in Chandigarh and deeply appreciate your blessings.';
 
       const evWrap = document.getElementById('rsvpSuccessEvents');
@@ -1301,7 +1293,6 @@
           document.getElementById('rsvpName').value = saved.name || '';
           document.getElementById('rsvpContact').value = saved.contact || '';
           document.getElementById('rsvpGuests').value = String(saved.guests || 2);
-          document.getElementById('rsvpDiet').value = saved.diet || 'Vegetarian';
           document.getElementById('rsvpSong').value = saved.song || '';
           document.getElementById('rsvpNote').value = saved.note || '';
           setAttendingMode(saved.attending || 'yes');
@@ -1322,7 +1313,6 @@
         const name = document.getElementById('rsvpName').value.trim();
         const contact = document.getElementById('rsvpContact').value.trim();
         const guests = parseInt(document.getElementById('rsvpGuests').value, 10) || 1;
-        const diet = document.getElementById('rsvpDiet').value;
         const song = document.getElementById('rsvpSong').value.trim();
         const note = document.getElementById('rsvpNote').value.trim();
         const events = Array.from(document.querySelectorAll('input[name="rsvpEvents"]:checked')).map(cb => cb.value);
@@ -1343,7 +1333,6 @@
           contact,
           attending: attendingChoice,
           guests,
-          diet,
           song,
           note,
           events: attendingChoice === 'yes' ? events : []

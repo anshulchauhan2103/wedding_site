@@ -15,11 +15,11 @@ const TABS = {
     name: 'RSVPs',
     headers: ['Submitted', 'Name', 'Phone / Email', 'Attending', 'Guests',
               'Haldi', 'Engagement & Cocktail', 'Wedding (Baraat & Varmala)',
-              'Meal', 'Song request', 'Message'],
+              'Song request', 'Message'],
     row: d => [new Date(), d.name, d.contact, d.attending === 'yes' ? 'Yes' : 'No',
                d.attending === 'yes' ? d.guests : 0,
                has(d, 'Haldi'), has(d, 'Engagement & Cocktail'), has(d, 'Wedding'),
-               d.attending === 'yes' ? d.diet : '', d.song, d.note],
+               d.song, d.note],
   },
   wish: {
     name: 'Blessings',
