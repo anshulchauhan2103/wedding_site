@@ -4,7 +4,18 @@ Save-the-date website for Kishika & Anshul's wedding — **27–28 January 2027,
 
 Hosted on GitHub Pages at [kishuandanshul.com](https://kishuandanshul.com).
 
-## Editing
+## Pages
+
+| Path | What it is |
+|---|---|
+| `/` | Save-the-date, links guests on to the invitation |
+| `/rsvp` | The wedding website: envelope opening, families, the four celebrations, RSVP, travel |
+| `/invite` | The earlier one-page invitation (gold timeline style) |
+| `/rsvp-old` | Copy of the RSVP site before the December 2026 redesign |
+
+`/rsvp` is `rsvp/index.html` + `rsvp/site.css` + `rsvp/site.js`; bump the `?v=` on those two links after editing so phones load the new files. RSVPs go to the Google Sheet through `rsvp/apps-script.gs`.
+
+## Editing the save-the-date
 
 | What | Where |
 |---|---|

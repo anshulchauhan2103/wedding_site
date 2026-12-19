@@ -217,6 +217,21 @@ main {
   max-width: 34rem;
 }
 
+.message .follow a {
+  display: inline-block;
+  color: var(--gold);
+  text-decoration: none;
+  border: 1px solid rgba(233, 201, 143, 0.6);
+  padding: 1em 1.2em 0.95em 1.6em;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.message .follow a:hover,
+.message .follow a:focus-visible {
+  background: rgba(233, 201, 143, 0.14);
+  border-color: var(--gold);
+}
+
 .message .follow {
   font-family: "Jost", sans-serif;
   font-size: 0.78rem;
