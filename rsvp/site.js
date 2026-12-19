@@ -11,16 +11,10 @@
     document.fonts ? document.fonts.ready : Promise.resolve(),
     new Promise(r => setTimeout(r, 1600))
   ]);
-
-  /* ---------------- Toast ---------------- */
-  const toastEl = $('#toast');
-  let toastTimer = 0;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 3200);
-  }
+  // an "x y" pair for SVG path data, to one decimal place
+  const xy = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  // the element an in-page link such as "#rsvp" points to, if there is one
+  const hashTarget = hash => (hash.length > 1 ? document.getElementById(hash.slice(1)) : null);
 
   /* ---------------- Wax seal beads ---------------- */
   const beads = $('#sealBeads');
@@ -37,7 +31,7 @@
 
   /* ---------------- Envelope ---------------- */
   const env = $('#env');
-  const archPaths = $$('.env-arch');
+  const archSvgs = $$('.env-arch');
 
   // A cusped (Mughal) arch: scalloped lobes rising to a pointed crown.
   function archD(W, H, inset) {
@@ -47,37 +41,38 @@
     const top = Math.max(H * 0.1, 58) + inset;
     const spring = top + aw * 0.5;
     const bottom = H - Math.max(H * 0.07, 40) - inset;
-    // base curve of the left half, from springing point up to the crown
-    const P = t => {
-      const p0 = [left, spring], p1 = [left, spring - aw * 0.36], p2 = [cx - aw * 0.2, top + aw * 0.06], p3 = [cx, top];
+    // base curve of the left half: a cubic Bézier from the springing point up to the crown
+    const c0 = [left, spring], c1 = [left, spring - aw * 0.36], c2 = [cx - aw * 0.2, top + aw * 0.06], c3 = [cx, top];
+    const baseAt = t => {
       const u = 1 - t;
+      const w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t;
       return [
-        u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-        u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]
+        w0 * c0[0] + w1 * c1[0] + w2 * c2[0] + w3 * c3[0],
+        w0 * c0[1] + w1 * c1[1] + w2 * c2[1] + w3 * c3[1]
       ];
     };
     const lobes = 4;
     const pts = [];
-    for (let i = 0; i <= lobes; i++) pts.push(P((i / lobes) * 0.78));
-    const crown = P(1);
-    let d = `M${left.toFixed(1)} ${bottom.toFixed(1)}L${left.toFixed(1)} ${spring.toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++) {
-      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-      const r = Math.hypot(x1 - x0, y1 - y0) * 0.56;
-      d += `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-    }
+    for (let i = 0; i <= lobes; i++) pts.push(baseAt((i / lobes) * 0.78));
+    const crown = baseAt(1);
     const last = pts[pts.length - 1];
-    d += `Q${(last[0] + (crown[0] - last[0]) * 0.55).toFixed(1)} ${(last[1] - 4).toFixed(1)} ${crown[0].toFixed(1)} ${crown[1].toFixed(1)}`;
-    // mirror to the right half
-    const mx = x => (2 * cx - x).toFixed(1);
-    const lastR = [mx(last[0]), last[1].toFixed(1)];
-    d += `Q${mx(last[0] + (crown[0] - last[0]) * 0.55)} ${(last[1] - 4).toFixed(1)} ${lastR[0]} ${lastR[1]}`;
-    for (let i = pts.length - 2; i >= 0; i--) {
-      const [x0, y0] = pts[i + 1], [x1, y1] = pts[i];
-      const r = Math.hypot(x1 - x0, y1 - y0) * 0.56;
-      d += `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${mx(x1)} ${y1.toFixed(1)}`;
+    const qx = last[0] + (crown[0] - last[0]) * 0.55, qy = last[1] - 4; // control point into the crown
+    // each lobe is a circular arc with a radius just over half its chord, a little flatter than a semicircle
+    const lobeRadius = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.56;
+    const arcTo = (r, x, y) => `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${xy(x, y)}`;
+
+    let d = `M${xy(left, bottom)}L${xy(left, spring)}`;
+    for (let i = 1; i < pts.length; i++) {
+      d += arcTo(lobeRadius(pts[i - 1], pts[i]), pts[i][0], pts[i][1]);
     }
-    d += `L${mx(left)} ${bottom.toFixed(1)}`;
+    d += `Q${xy(qx, qy)} ${xy(crown[0], crown[1])}`;
+    // mirror to the right half
+    const mirror = x => 2 * cx - x;
+    d += `Q${xy(mirror(qx), qy)} ${xy(mirror(last[0]), last[1])}`;
+    for (let i = pts.length - 2; i >= 0; i--) {
+      d += arcTo(lobeRadius(pts[i + 1], pts[i]), mirror(pts[i][0]), pts[i][1]);
+    }
+    d += `L${xy(mirror(left), bottom)}`;
     return { d, top, spring, bottom };
   }
 
@@ -85,14 +80,15 @@
     if (!env || env.hidden) return;
     const W = env.clientWidth, H = env.clientHeight;
     const outer = archD(W, H, 0), inner = archD(W, H, 7);
-    const f1 = 14, f2 = 19;
-    const frame = `M${f1} ${f1}H${W - f1}V${H - f1}H${f1}Z M${f2} ${f2}H${W - f2}V${H - f2}H${f2}Z`;
+    const rect = inset => `M${inset} ${inset}H${W - inset}V${H - inset}H${inset}Z`;
     // the lattice covers the doors but stops at the arch, so the arch reads as an opening
-    const fill = `M0 0H${W}V${H}H0Z ${outer.d}Z`;
-    archPaths.forEach(svg => {
+    const fill = `${rect(0)} ${outer.d}Z`;
+    // gold linework: a double frame around the doors, and the arch drawn twice
+    const lines = `${rect(14)} ${rect(19)} ${outer.d} ${inner.d}`;
+    archSvgs.forEach(svg => {
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.querySelector('.env-fill').setAttribute('d', fill);
-      svg.querySelector('.env-line').setAttribute('d', `${frame} ${outer.d} ${inner.d}`);
+      svg.querySelector('.env-line').setAttribute('d', lines);
     });
     const seal = Math.round(Math.min(Math.max(W * 0.38, 136), 196));
     const sealY = Math.round(Math.max(H * 0.535, outer.spring + seal));
@@ -111,10 +107,8 @@
     html.classList.remove('env-on');
     try { sessionStorage.setItem('ka-opened', '1'); } catch (e) {}
     journey.refresh();
-    if (location.hash && location.hash.length > 1) {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target) target.scrollIntoView();
-    }
+    const target = hashTarget(location.hash);
+    if (target) target.scrollIntoView();
   }
   function openEnvelope() {
     if (opening) return;
@@ -155,7 +149,7 @@
     $('#envSeal').addEventListener('click', openEnvelope);
     $('#envSkip').addEventListener('click', openEnvelope);
     document.addEventListener('keydown', e => {
-      if (!env.hidden && (e.key === 'Escape')) openEnvelope();
+      if (!env.hidden && e.key === 'Escape') openEnvelope();
     });
     addEventListener('resize', layoutEnvelope);
     $('#replayEnv').addEventListener('click', showEnvelope);
@@ -163,13 +157,14 @@
 
   /* ---------------- In-page links scroll smoothly (only when tapped) ---------------- */
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || a.getAttribute('href').length < 2) return;
-    const target = document.getElementById(a.getAttribute('href').slice(1));
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    const target = hashTarget(hash);
     if (!target) return;
     e.preventDefault();
     target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    history.replaceState(null, '', a.getAttribute('href'));
+    history.replaceState(null, '', hash);
   });
 
   /* ---------------- Countdown ---------------- */
@@ -183,8 +178,10 @@
     const istDay = t => Math.floor((t + 5.5 * 3600000) / 86400000);
     const days = istDay(start) - istDay(now);
     if (now >= end) el.textContent = 'Thank you for celebrating with us';
-    else if (days <= 0) el.textContent = now >= start ? 'The celebrations have begun' : 'Today';
-    else el.textContent = days === 1 ? 'Tomorrow' : `${days} days to go`;
+    else if (now >= start) el.textContent = 'The celebrations have begun';
+    else if (days <= 0) el.textContent = 'Today';
+    else if (days === 1) el.textContent = 'Tomorrow';
+    else el.textContent = `${days} days to go`;
   })();
 
   /* ---------------- The journey: a car drives the road between events ---------------- */
@@ -202,12 +199,13 @@
     let carY = null, raf = 0, visible = false;
 
     function curve(points) {
-      let d = `M${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+      let d = `M${xy(points[0].x, points[0].y)}`;
       for (let i = 1; i < points.length; i++) {
         const a = points[i - 1], b = points[i];
+        // control points straight below a and above b: the road leaves and arrives heading down the page
         const k = (b.y - a.y) * 0.5;
-        if (Math.abs(a.x - b.x) < 0.5) d += `L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-        else d += `C${a.x.toFixed(1)} ${(a.y + k).toFixed(1)} ${b.x.toFixed(1)} ${(b.y - k).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+        if (Math.abs(a.x - b.x) < 0.5) d += `L${xy(b.x, b.y)}`;
+        else d += `C${xy(a.x, a.y + k)} ${xy(b.x, b.y - k)} ${xy(b.x, b.y)}`;
       }
       return d;
     }
@@ -218,30 +216,31 @@
       trackTop = tr.top + scrollY;
       const W = tr.width, H = tr.height;
       road.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const P = pins.map(p => {
+      // pin centres and stop extents, relative to the track
+      const pinPoints = pins.map(p => {
         const r = p.getBoundingClientRect();
         return { x: r.left + r.width / 2 - tr.left, y: r.top + r.height / 2 - tr.top };
       });
-      const S = stops.map(s => {
+      const stopBoxes = stops.map(s => {
         const r = s.getBoundingClientRect();
         return { top: r.top - tr.top, bottom: r.bottom - tr.top, side: s.dataset.side };
       });
-      const wide = W >= 860;
-      const wiggle = wide ? 54 : 8;
-      const pts = [{ x: W / 2, y: 0 }];
-      P.forEach((p, i) => {
-        pts.push(p);
-        if (i < P.length - 1) {
-          const inward = S[i].side === 'l' ? 1 : -1;
-          const mid = p.y + (S[i].bottom - p.y) * 0.55;
-          pts.push({ x: p.x - inward * wiggle, y: mid });
-          pts.push({ x: p.x, y: Math.max(S[i].bottom - 12, mid + 20) });
-          pts.push({ x: P[i + 1].x, y: S[i + 1].top + 8 });
+      const wiggle = W >= 860 ? 54 : 8;
+      const waypoints = [{ x: W / 2, y: 0 }];
+      pinPoints.forEach((p, i) => {
+        waypoints.push(p);
+        if (i < pinPoints.length - 1) {
+          const box = stopBoxes[i];
+          const inward = box.side === 'l' ? 1 : -1;
+          const mid = p.y + (box.bottom - p.y) * 0.55;
+          waypoints.push({ x: p.x - inward * wiggle, y: mid });
+          waypoints.push({ x: p.x, y: Math.max(box.bottom - 12, mid + 20) });
+          waypoints.push({ x: pinPoints[i + 1].x, y: stopBoxes[i + 1].top + 8 });
         } else {
-          pts.push({ x: p.x, y: Math.min(H - 4, p.y + 90) });
+          waypoints.push({ x: p.x, y: Math.min(H - 4, p.y + 90) });
         }
       });
-      const d = curve(pts);
+      const d = curve(waypoints);
       paths.forEach(pth => pth.setAttribute('d', d));
       total = done.getTotalLength();
       const n = Math.max(200, Math.ceil(total / 3));
@@ -251,13 +250,14 @@
         const pt = done.getPointAtLength(l);
         samples[j] = { x: pt.x, y: pt.y, l };
       }
-      pinLens = P.map(p => sampleAtY(p.y).l);
-      endY = P[P.length - 1].y;
+      pinLens = pinPoints.map(p => sampleAtY(p.y).l);
+      endY = pinPoints[pinPoints.length - 1].y;
       done.style.strokeDasharray = `${total} ${total}`;
       carY = null;
       tick();
     }
 
+    // The road only ever runs down the page, so the samples are sorted by y: binary search them.
     function sampleAtY(y) {
       let lo = 0, hi = samples.length - 1;
       if (y <= samples[0].y) return withAngle(0, 0);
@@ -278,7 +278,7 @@
       return { x, y, l, ang };
     }
 
-    function target() {
+    function targetY() {
       const y = scrollY + innerHeight * 0.56 - trackTop;
       return Math.min(Math.max(y, 0), endY);
     }
@@ -294,12 +294,12 @@
     function tick() {
       raf = 0;
       if (!samples.length) return;
-      const t = target();
-      if (carY === null || reduceMotion) carY = t;
-      else carY += (t - carY) * 0.14;
-      if (Math.abs(t - carY) < 0.25) carY = t;
+      const goal = targetY();
+      if (carY === null || reduceMotion) carY = goal;
+      else carY += (goal - carY) * 0.14;
+      if (Math.abs(goal - carY) < 0.25) carY = goal;
       render(carY);
-      if (carY !== t) raf = requestAnimationFrame(tick);
+      if (carY !== goal) raf = requestAnimationFrame(tick);
     }
     function kick() { if (!raf && visible) raf = requestAnimationFrame(tick); }
 
@@ -308,8 +308,11 @@
       if (visible) kick();
     }, { rootMargin: '200px 0px' }).observe(track);
     addEventListener('scroll', kick, { passive: true });
-    let ro = 0;
-    new ResizeObserver(() => { cancelAnimationFrame(ro); ro = requestAnimationFrame(layout); }).observe(track);
+    let layoutFrame = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(layoutFrame);
+      layoutFrame = requestAnimationFrame(layout);
+    }).observe(track);
     fontsReady.then(layout);
     addEventListener('load', layout);
 
@@ -358,15 +361,15 @@
 
     const read = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } };
     const save = v => { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) {} };
+    // the number in the guests box, moved by `step` and kept between 1 and 15
+    const guestCount = (step = 0) => Math.min(15, Math.max(1, (parseInt(guests.value, 10) || 1) + step));
 
     function syncAttending() {
-      const yes = form.attending.value === 'yes';
-      ifYes.hidden = !yes;
+      ifYes.hidden = form.attending.value !== 'yes';
     }
     form.addEventListener('change', e => { if (e.target.name === 'attending') syncAttending(); });
     $$('[data-step]', form).forEach(b => b.addEventListener('click', () => {
-      const v = Math.min(15, Math.max(1, (parseInt(guests.value, 10) || 1) + Number(b.dataset.step)));
-      guests.value = v;
+      guests.value = guestCount(Number(b.dataset.step));
     }));
 
     function showError(msg) {
@@ -375,9 +378,10 @@
     }
 
     function showSent(rec, isNew) {
+      const yes = rec.attending === 'yes';
       const first = (rec.name || '').split(/\s+/)[0];
-      $('#sentTitle').textContent = rec.attending === 'yes' ? `Thank you, ${first}!` : `Thank you, ${first}`;
-      if (rec.attending === 'yes') {
+      $('#sentTitle').textContent = yes ? `Thank you, ${first}!` : `Thank you, ${first}`;
+      if (yes) {
         $('#sentText').textContent = rec.guests > 1
           ? `Your RSVP for ${rec.guests} is in. Kishika and Anshul can't wait to celebrate with you all.`
           : "Your RSVP is in. Kishika and Anshul can't wait to celebrate with you.";
@@ -386,12 +390,14 @@
       }
       const list = $('#sentEvents');
       list.innerHTML = '';
-      (rec.attending === 'yes' ? rec.events : []).forEach(v => {
-        const li = document.createElement('li');
-        li.textContent = LABELS[v] || v;
-        list.appendChild(li);
-      });
-      $('#sentIcs').hidden = rec.attending !== 'yes';
+      if (yes) {
+        rec.events.forEach(v => {
+          const li = document.createElement('li');
+          li.textContent = LABELS[v] || v;
+          list.appendChild(li);
+        });
+      }
+      $('#sentIcs').hidden = !yes;
       form.hidden = true;
       sent.hidden = false;
       sent.classList.toggle('is-new', !!isNew);
@@ -421,16 +427,17 @@
       const name = form.name.value.trim();
       const contact = form.contact.value.trim();
       const attending = form.attending.value;
+      const yes = attending === 'yes';
       const events = $$('input[name="events"]:checked', form).map(c => c.value);
       if (!name) { showError('Please add your name.'); form.name.focus(); return; }
       if (!contact) { showError('Please add a phone number or email so we can reach you.'); form.contact.focus(); return; }
-      if (attending === 'yes' && !events.length) { showError('Choose at least one celebration you can attend.'); return; }
+      if (yes && !events.length) { showError('Choose at least one celebration you can attend.'); return; }
       const rec = {
         name, contact, attending,
-        guests: attending === 'yes' ? Math.min(15, Math.max(1, parseInt(guests.value, 10) || 1)) : 0,
-        song: attending === 'yes' ? form.song.value.trim() : '',
+        guests: yes ? guestCount() : 0,
+        song: yes ? form.song.value.trim() : '',
         note: form.note.value.trim(),
-        events: attending === 'yes' ? events : []
+        events: yes ? events : []
       };
       btn.disabled = true;
       btn.textContent = 'Sending…';
@@ -438,7 +445,7 @@
         const res = await fetch(SHEET_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(Object.assign({ type: 'rsvp' }, rec))
+          body: JSON.stringify({ type: 'rsvp', ...rec })
         });
         const out = await res.json();
         if (!out.ok) throw new Error(out.error || 'not accepted');
