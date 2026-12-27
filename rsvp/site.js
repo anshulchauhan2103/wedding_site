@@ -310,9 +310,9 @@
 
   /* ---------------- Calendar (.ics) ---------------- */
   const EVENTS = [
-    { name: 'Haldi', start: '20270127T053000Z', end: '20270127T083000Z', where: 'Rowden Coast, Chandigarh' },
+    { name: 'Haldi', start: '20270127T053000Z', end: '20270127T083000Z', where: 'Rowden Coast, Roche Harbour, Ramgarh Road, Chandigarh' },
     { name: 'Ring Ceremony and cocktails', start: '20270127T133000Z', end: '20270127T183000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
-    { name: 'Ghori', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh' },
+    { name: 'Baraat', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh' },
     { name: 'The Wedding', start: '20270128T143000Z', end: '20270128T193000Z', where: 'Arzoo Resorts, Ramgarh Road, Chandigarh' }
   ];
   function downloadIcs() {
@@ -341,7 +341,7 @@
   const form = $('#rsvpForm');
   if (form) {
     const STORE = 'ka_wedding_rsvp_v2';
-    const LABELS = { 'Haldi': 'Haldi', 'Engagement & Cocktail': 'Ring Ceremony', 'Wedding': 'Ghori and the Wedding' };
+    const LABELS = { 'Haldi': 'Haldi', 'Engagement & Cocktail': 'Ring Ceremony', 'Wedding': 'Baraat and the Wedding' };
     const sent = $('#sent');
     const errEl = $('#formError');
     const btn = $('#sendBtn');

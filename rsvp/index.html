@@ -24,7 +24,7 @@
 <link rel="preload" as="image" type="image/webp" href="assets/seal-photo.webp">
 <link rel="preload" as="image" type="image/avif" href="assets/hero-portrait.avif" media="(max-width: 899px)">
 <link rel="preload" as="image" type="image/avif" href="assets/hero-wide.avif" media="(min-width: 900px)">
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="site.css?v=12">
 <script>
   document.documentElement.classList.add('js');
   try { if (sessionStorage.getItem('ka-opened') === '1') document.documentElement.classList.add('env-seen'); } catch (e) {}
@@ -217,7 +217,7 @@
     <div class="blurb">
       <svg class="sprig" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12h44M74 12h44" stroke="currentColor" stroke-width=".8"/><path d="M60 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="60" cy="12" r="1.6" fill="currentColor"/></svg>
       <h2 class="blurb-title" id="blurbTitle">Two days of music, tradition and togetherness</h2>
-      <p>We are overjoyed to invite our dearest family and friends to Chandigarh this January as Kishika and Anshul begin their life together. From marigold blessings at the Haldi to the exchange of rings, the Ghori and the wedding itself, your presence is the greatest gift we could ask for.</p>
+      <p>We are overjoyed to invite our dearest family and friends to Chandigarh this January as Kishika and Anshul begin their life together. From marigold blessings at the Haldi to the exchange of rings, the Baraat and the wedding itself, your presence is the greatest gift we could ask for.</p>
       <p class="blurb-sign">With love, the Goyal and Chauhan families</p>
     </div>
   </section>
@@ -246,9 +246,9 @@
           <article class="stop-body">
             <p class="stop-when"><time datetime="2027-01-27T11:00+05:30">Wednesday, 27 January <span>11:00 am</span></time></p>
             <h3>Haldi</h3>
-            <p class="stop-venue">Rowden Coast</p>
+            <p class="stop-venue">Rowden Coast, Roche Harbour</p>
             <p>A sunny morning of turmeric, marigolds and blessings from both families.</p>
-            <p class="stop-wear"><span class="swatches" aria-hidden="true"><i style="--c:#E3A21A"></i><i style="--c:#C58A12"></i><i style="--c:#F1E8D5"></i><i style="--c:#4F6B3C"></i></span>Wear marigold, mustard and ivory</p>
+            <p class="stop-wear"><span class="swatches" aria-hidden="true"><i style="--c:#E9B824"></i><i style="--c:#F1E8D5"></i><i style="--c:#E8B7BE"></i><i style="--c:#B9D8C2"></i><i style="--c:#B8CCE4"></i></span>Women: shades of yellow and ivory<br>Men: pastel colours</p>
           </article>
         </li>
         <li class="stop" data-side="r">
@@ -261,7 +261,7 @@
             <h3>Ring Ceremony</h3>
             <p class="stop-venue">Roche Harbour</p>
             <p>Kishika and Anshul exchange rings, and then the evening turns into a cocktail party with music and dancing.</p>
-            <p class="stop-wear"><span class="swatches" aria-hidden="true"><i style="--c:#1F5A46"></i><i style="--c:#D8BE84"></i><i style="--c:#6B1F2C"></i><i style="--c:#232845"></i></span>Wear jewel tones and evening shimmer</p>
+            <p class="stop-wear">Wear your dancing shoes and a touch of sparkle.</p>
           </article>
         </li>
         <li class="stop" data-side="l">
@@ -271,7 +271,7 @@
           <span class="stop-place" aria-hidden="true">Roche Harbour</span>
           <article class="stop-body">
             <p class="stop-when"><time datetime="2027-01-28T17:00+05:30">Thursday, 28 January <span>5:00 pm</span></time></p>
-            <h3>Ghori</h3>
+            <h3>Baraat</h3>
             <p class="stop-venue">From Roche Harbour to Arzoo Resorts</p>
             <p>Anshul rides out on the ghori, and the baraat dances him next door to Arzoo with the dhol leading the way.</p>
             <p class="stop-wear">Come in your wedding finery; the baraat goes straight on to the wedding.</p>
@@ -325,9 +325,9 @@
         <div class="if-yes" id="ifYes">
           <fieldset class="field">
             <legend>Which celebrations?</legend>
-            <label class="check"><input type="checkbox" name="events" value="Haldi" checked><span class="check-box" aria-hidden="true"></span><span class="check-text"><b>Haldi</b><small>Wednesday morning, Rowden Coast</small></span></label>
+            <label class="check"><input type="checkbox" name="events" value="Haldi" checked><span class="check-box" aria-hidden="true"></span><span class="check-text"><b>Haldi</b><small>Wednesday morning, Rowden Coast, Roche Harbour</small></span></label>
             <label class="check"><input type="checkbox" name="events" value="Engagement &amp; Cocktail" checked><span class="check-box" aria-hidden="true"></span><span class="check-text"><b>Ring Ceremony</b><small>Wednesday evening, Roche Harbour</small></span></label>
-            <label class="check"><input type="checkbox" name="events" value="Wedding" checked><span class="check-box" aria-hidden="true"></span><span class="check-text"><b>Ghori and the Wedding</b><small>Thursday evening, Roche Harbour and Arzoo Resorts</small></span></label>
+            <label class="check"><input type="checkbox" name="events" value="Wedding" checked><span class="check-box" aria-hidden="true"></span><span class="check-text"><b>Baraat and the Wedding</b><small>Thursday evening, Roche Harbour and Arzoo Resorts</small></span></label>
           </fieldset>
 
           <div class="field">
@@ -371,20 +371,20 @@
   <section class="travel" id="travel" aria-labelledby="travelTitle">
     <div class="travel-head">
       <h2 id="travelTitle">Getting there</h2>
-      <p>Roche Harbour and Arzoo Resorts are next door to each other on Ramgarh Road.</p>
+      <p>Rowden Coast is at Roche Harbour, and Arzoo Resorts is next door, all on Ramgarh Road.</p>
     </div>
 
     <ul class="venues">
       <li class="venue">
         <svg class="venue-arch" viewBox="0 0 40 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" d="M4 47V20C4 11 11 6 20 1c9 5 16 10 16 19v27"/><path fill="none" stroke="currentColor" stroke-width=".8" d="M9 47V22c0-6 5-10 11-14 6 4 11 8 11 14v25"/></svg>
         <h3>Rowden Coast</h3>
-        <p class="venue-what">Haldi, Wednesday morning</p>
-        <p class="venue-map venue-map--soon">Map link coming soon</p>
+        <p class="venue-what">Haldi, Wednesday morning<br>At Roche Harbour</p>
+        <p class="venue-map"><a href="https://share.google/9RLYWoo5myrIhyhZA" target="_blank" rel="noopener">Open in Google Maps</a></p>
       </li>
       <li class="venue">
         <svg class="venue-arch" viewBox="0 0 40 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" d="M4 47V20C4 11 11 6 20 1c9 5 16 10 16 19v27"/><path fill="none" stroke="currentColor" stroke-width=".8" d="M9 47V22c0-6 5-10 11-14 6 4 11 8 11 14v25"/></svg>
         <h3>Roche Harbour</h3>
-        <p class="venue-what">Ring Ceremony, Wednesday evening<br>The Ghori sets off from here on Thursday</p>
+        <p class="venue-what">Ring Ceremony, Wednesday evening<br>The Baraat sets off from here on Thursday</p>
         <p class="venue-map"><a href="https://share.google/9RLYWoo5myrIhyhZA" target="_blank" rel="noopener">Open in Google Maps</a></p>
       </li>
       <li class="venue">
@@ -457,6 +457,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=10" defer></script>
+<script src="site.js?v=12" defer></script>
 </body>
 </html>
