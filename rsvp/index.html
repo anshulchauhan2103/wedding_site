@@ -18,11 +18,13 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Josefin+Sans:wght@300;400;600&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap&text=%E0%A5%A5%20%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A5%80%E0%A4%97%E0%A4%A3%E0%A5%87%E0%A4%B6%E0%A4%BE%E0%A4%AF%E0%A4%A8%E0%A4%AE%E0%A4%83">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Josefin+Sans:wght@300;400;600&family=Parisienne&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="preload" as="image" type="image/webp" href="assets/paper.webp">
+<link rel="preload" as="image" type="image/webp" href="assets/seal-photo.webp">
 <link rel="preload" as="image" type="image/avif" href="assets/hero-portrait.avif" media="(max-width: 899px)">
 <link rel="preload" as="image" type="image/avif" href="assets/hero-wide.avif" media="(min-width: 900px)">
-<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="site.css?v=10">
 <script>
   document.documentElement.classList.add('js');
   try { if (sessionStorage.getItem('ka-opened') === '1') document.documentElement.classList.add('env-seen'); } catch (e) {}
@@ -88,40 +90,15 @@
       <feGaussianBlur stdDeviation="6"/>
     </filter>
 
-    <symbol id="seal" viewBox="0 0 200 200">
-      <ellipse cx="103" cy="111" rx="80" ry="76" fill="#14050A" opacity=".62" filter="url(#waxShadow)"/>
-      <g filter="url(#waxDome)">
-        <g filter="url(#waxEdge)" fill="url(#waxBody)">
-          <circle cx="100" cy="100" r="80"/>
-          <circle cx="107" cy="95" r="75"/>
-          <circle cx="94" cy="106" r="75"/>
-        </g>
-      </g>
-      <circle cx="100" cy="100" r="62" fill="url(#waxFace)"/>
-      <circle cx="101.6" cy="101.8" r="59.5" fill="none" stroke="#000" stroke-opacity=".32" stroke-width="5" filter="url(#waxSoft)" clip-path="url(#waxFaceClip)"/>
-      <circle cx="100" cy="100" r="64.6" fill="none" stroke="url(#waxRim)" stroke-width="5.2"/>
-      <circle cx="100" cy="100" r="61.7" fill="none" stroke="url(#waxRimIn)" stroke-width="1.5"/>
-      <g id="sealBeads" fill="url(#waxBead)"></g>
-      <g transform="translate(55 68.5) scale(.388)">
-        <use href="#mono" fill="#E1A39A" opacity=".5" transform="translate(2.6 3)"/>
-        <use href="#mono" fill="#22030A" opacity=".9" transform="translate(-1.8 -2.1)"/>
+    <symbol id="sealPhoto" viewBox="0 0 640 640">
+      <image href="assets/seal-photo.webp" width="640" height="640"/>
+      <g transform="translate(173 207) scale(1.3)">
+        <use href="#mono" fill="#d0646b" opacity=".5" transform="translate(2.2 2.6)"/>
+        <use href="#mono" fill="#1c0205" opacity=".85" transform="translate(-1.6 -1.9)"/>
         <use href="#mono" fill="url(#waxLeaf)"/>
       </g>
-      <ellipse cx="76" cy="64" rx="44" ry="25" fill="url(#waxGloss)" transform="rotate(-32 76 64)"/>
+      <ellipse cx="250" cy="236" rx="120" ry="70" fill="url(#waxGloss)" opacity=".35" transform="rotate(-32 250 236)"/>
     </symbol>
-
-    <pattern id="doorPat" patternUnits="userSpaceOnUse" width="64" height="64">
-      <g fill="#F2D59B" fill-opacity=".07">
-        <circle cx="32" cy="28.4" r="2.7"/><circle cx="35.6" cy="32" r="2.7"/><circle cx="32" cy="35.6" r="2.7"/><circle cx="28.4" cy="32" r="2.7"/>
-        <circle cx="0" cy="0" r="1.5"/><circle cx="64" cy="0" r="1.5"/><circle cx="0" cy="64" r="1.5"/><circle cx="64" cy="64" r="1.5"/>
-      </g>
-    </pattern>
-    <clipPath id="crackL" clipPathUnits="userSpaceOnUse">
-      <polygon points="-20,-20 101,-20 101,14 97,33 103,52 98,71 104,93 99,114 103,133 97,153 102,174 99,220 -20,220"/>
-    </clipPath>
-    <clipPath id="crackR" clipPathUnits="userSpaceOnUse">
-      <polygon points="220,-20 101,-20 101,14 97,33 103,52 98,71 104,93 99,114 103,133 97,153 102,174 99,220 220,220"/>
-    </clipPath>
 
     <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#D9CBAA"/>
@@ -175,20 +152,18 @@
 
 <!-- ============ The envelope ============ -->
 <div class="env" id="env" role="dialog" aria-modal="true" aria-label="Wedding invitation">
-  <div class="env-door env-door--l">
-    <div class="env-face"><svg class="env-arch" aria-hidden="true"><path class="env-fill"/><path class="env-line"/></svg></div>
-    <div class="seal-half seal-half--l" aria-hidden="true"><svg viewBox="0 0 200 200"><g clip-path="url(#crackL)"><use href="#seal"/></g></svg></div>
-  </div>
-  <div class="env-door env-door--r">
-    <div class="env-face"><svg class="env-arch" aria-hidden="true"><path class="env-fill"/><path class="env-line"/></svg></div>
-    <div class="seal-half seal-half--r" aria-hidden="true"><svg viewBox="0 0 200 200"><g clip-path="url(#crackR)"><use href="#seal"/></g></svg></div>
-  </div>
-  <div class="seal-whole" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="#seal"/></svg></div>
+  <div class="env-door env-door--l"><div class="env-face"><div class="env-paper"></div><svg class="env-arch" aria-hidden="true"><path class="env-fill"/><path class="env-line"/></svg></div></div>
+  <div class="env-door env-door--r"><div class="env-face"><div class="env-paper"></div><svg class="env-arch" aria-hidden="true"><path class="env-fill"/><path class="env-line"/></svg></div></div>
+  <div class="env-seal-art" aria-hidden="true"><svg viewBox="0 0 640 640"><use href="#sealPhoto"/></svg></div>
   <div class="env-copy" aria-hidden="true">
-    <p class="env-invocation" lang="hi">॥ श्री गणेशाय नमः ॥</p>
-    <p class="env-names">Kishika <span>&amp;</span> Anshul</p>
+    <div class="env-vivah">
+      <div class="orn"><i></i><svg viewBox="0 0 18 18"><g fill="currentColor"><circle cx="9" cy="4.6" r="2.2"/><circle cx="13.4" cy="9" r="2.2"/><circle cx="9" cy="13.4" r="2.2"/><circle cx="4.6" cy="9" r="2.2"/></g><circle cx="9" cy="9" r="1.2" fill="#45181d"/></svg><i></i></div>
+      <p class="vivah-word" lang="hi">शुभ विवाह</p>
+      <svg class="vivah-swash" viewBox="0 0 150 26"><path d="M6 16c10-9 24-8 22 0-2 7-14 5-10-2 6-9 34 2 62 4 24 2 44-4 62-14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <p class="shloka" lang="hi">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।<br>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥</p>
+      <div class="orn"><i></i><svg viewBox="0 0 18 18"><g fill="currentColor"><circle cx="9" cy="4.6" r="2.2"/><circle cx="13.4" cy="9" r="2.2"/><circle cx="9" cy="13.4" r="2.2"/><circle cx="4.6" cy="9" r="2.2"/></g><circle cx="9" cy="9" r="1.2" fill="#45181d"/></svg><i></i></div>
+    </div>
     <p class="env-hint">Tap the seal to open</p>
-    <p class="env-family">Goyal &amp; Chauhan families</p>
   </div>
   <button class="env-seal" type="button" id="envSeal" aria-label="Open the invitation"></button>
   <button class="env-skip" type="button" id="envSkip">Skip</button>
@@ -223,10 +198,13 @@
     </div>
     <div class="hero-text">
       <svg class="hero-mark" viewBox="0 0 232 171" aria-hidden="true"><use href="#mono"/></svg>
-      <h1 class="hero-names" id="heroNames"><span>Kishika</span> <span><span class="amp">&amp;</span> Anshul</span></h1>
-      <p class="hero-rule" aria-hidden="true"><span></span></p>
-      <p class="hero-date"><time datetime="2027-01-27">27</time> &amp; <time datetime="2027-01-28">28 January 2027</time><br>Chandigarh</p>
-      <p class="hero-count" id="countdown"></p>
+      <p class="hero-small">The wedding invitation of</p>
+      <h1 class="visually-hidden" id="heroNames">Kishika and Anshul</h1>
+      <p class="f-name" aria-hidden="true">Kishika</p>
+      <p class="f-par">daughter of <span>Mrs.&nbsp;Vibha</span> &amp; <span>Mr.&nbsp;Jatinder&nbsp;Goyal</span></p>
+      <p class="f-amp" aria-hidden="true">&amp;</p>
+      <p class="f-name" aria-hidden="true">Anshul</p>
+      <p class="f-par">son of <span>Mrs.&nbsp;Geeta</span> &amp; <span>Mr.&nbsp;Rajendra&nbsp;Kumar&nbsp;Chauhan</span></p>
       <p class="hero-actions">
         <a class="btn btn--gold" href="#rsvp">RSVP</a>
         <a class="btn btn--line" href="#celebrations">See the celebrations</a>
@@ -235,24 +213,10 @@
   </section>
 
   <!-- ============ Invitation ============ -->
-  <section class="invite" aria-labelledby="inviteTitle">
-    <div class="invite-card">
-      <p class="invocation" lang="hi">॥ श्री गणेशाय नमः ॥</p>
-      <p class="invite-lead">With joy, our families invite you to the wedding of</p>
-      <h2 class="visually-hidden" id="inviteTitle">Kishika and Anshul, with their families</h2>
-      <div class="couple">
-        <p class="couple-name">Kishika</p>
-        <p class="couple-parents">daughter of <span>Mrs.&nbsp;Vibha</span> &amp; <span>Mr.&nbsp;Jatinder&nbsp;Goyal</span></p>
-        <p class="couple-and" aria-hidden="true">&amp;</p>
-        <p class="couple-name">Anshul</p>
-        <p class="couple-parents">son of <span>Mrs.&nbsp;Geeta</span> &amp; <span>Mr.&nbsp;Rajendra&nbsp;Kumar&nbsp;Chauhan</span></p>
-      </div>
-      <p class="invite-when">on Thursday, 28 January 2027, in Chandigarh</p>
-    </div>
-
+  <section class="invite" aria-labelledby="blurbTitle">
     <div class="blurb">
       <svg class="sprig" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12h44M74 12h44" stroke="currentColor" stroke-width=".8"/><path d="M60 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="60" cy="12" r="1.6" fill="currentColor"/></svg>
-      <h2 class="blurb-title">Two days of music, tradition and togetherness</h2>
+      <h2 class="blurb-title" id="blurbTitle">Two days of music, tradition and togetherness</h2>
       <p>We are overjoyed to invite our dearest family and friends to Chandigarh this January as Kishika and Anshul begin their life together. From marigold blessings at the Haldi to the exchange of rings, the Ghori and the wedding itself, your presence is the greatest gift we could ask for.</p>
       <p class="blurb-sign">With love, the Goyal and Chauhan families</p>
     </div>
@@ -391,7 +355,7 @@
       </form>
 
       <div class="sent" id="sent" hidden tabindex="-1">
-        <svg class="sent-mark" viewBox="0 0 200 200" aria-hidden="true"><use href="#seal"/></svg>
+        <svg class="sent-mark" viewBox="0 0 640 640" aria-hidden="true"><use href="#sealPhoto"/></svg>
         <h3 id="sentTitle">Thank you</h3>
         <p id="sentText"></p>
         <ul class="sent-events" id="sentEvents"></ul>
@@ -493,6 +457,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=9" defer></script>
+<script src="site.js?v=10" defer></script>
 </body>
 </html>

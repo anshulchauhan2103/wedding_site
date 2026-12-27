@@ -5,7 +5,6 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const html = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SVGNS = 'http://www.w3.org/2000/svg';
   const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxq17aoDWX-8Q_P5vSdJC7w_u4KucB4SOV6nvkR1ilF9n14vId_sJPozNpyU2JfZz6f/exec';
   const fontsReady = Promise.race([
     document.fonts ? document.fonts.ready : Promise.resolve(),
@@ -15,19 +14,6 @@
   const xy = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
   // the element an in-page link such as "#rsvp" points to, if there is one
   const hashTarget = hash => (hash.length > 1 ? document.getElementById(hash.slice(1)) : null);
-
-  /* ---------------- Wax seal beads ---------------- */
-  const beads = $('#sealBeads');
-  if (beads) {
-    for (let i = 0; i < 44; i++) {
-      const a = (i / 44) * Math.PI * 2;
-      const c = document.createElementNS(SVGNS, 'circle');
-      c.setAttribute('cx', (100 + 56.2 * Math.cos(a)).toFixed(2));
-      c.setAttribute('cy', (100 + 56.2 * Math.sin(a)).toFixed(2));
-      c.setAttribute('r', '1.35');
-      beads.appendChild(c);
-    }
-  }
 
   /* ---------------- Envelope ---------------- */
   const env = $('#env');
@@ -81,8 +67,8 @@
     const W = env.clientWidth, H = env.clientHeight;
     const outer = archD(W, H, 0), inner = archD(W, H, 7);
     const rect = inset => `M${inset} ${inset}H${W - inset}V${H - inset}H${inset}Z`;
-    // the lattice covers the doors but stops at the arch, so the arch reads as an opening
-    const fill = `${rect(0)} ${outer.d}Z`;
+    // a slightly darker panel inside the arch keeps the words calm on the embossed paper
+    const fill = `${outer.d}Z`;
     // gold linework: a double frame around the doors, and the arch drawn twice
     const lines = `${rect(14)} ${rect(19)} ${outer.d} ${inner.d}`;
     archSvgs.forEach(svg => {
@@ -90,14 +76,11 @@
       svg.querySelector('.env-fill').setAttribute('d', fill);
       svg.querySelector('.env-line').setAttribute('d', lines);
     });
-    const seal = Math.round(Math.min(Math.max(W * 0.38, 136), 196));
-    const sealY = Math.round(Math.max(H * 0.535, outer.spring + seal));
-    const namesY = Math.round(Math.max(outer.spring + 12, sealY - seal / 2 - (W < 600 ? 66 : 82)));
+    const seal = Math.round(Math.min(Math.max(W * 0.36, 132), 190));
+    const sealY = Math.round(Math.max(H * 0.545, outer.spring + seal));
     env.style.setProperty('--seal', seal + 'px');
     env.style.setProperty('--seal-y', sealY + 'px');
-    env.style.setProperty('--inv-y', Math.round(outer.top + (outer.spring - outer.top) * 0.46) + 'px');
-    env.style.setProperty('--names-y', namesY + 'px');
-    env.style.setProperty('--family-y', Math.round(outer.bottom - 46) + 'px');
+    env.style.setProperty('--crown-y', Math.round(outer.top + (outer.spring - outer.top) * 0.5) + 'px');
   }
 
   let opening = false;
@@ -120,12 +103,18 @@
     }
     env.classList.add('is-pressed');
     if (document.activeElement && env.contains(document.activeElement)) document.activeElement.blur();
-    setTimeout(() => env.classList.add('is-cracked'), 150);
+    setTimeout(() => env.classList.add('is-lifted'), 160);
     setTimeout(() => {
-      env.classList.add('is-open');
+      // the seal leaves whole and glides to the monogram in the header as the doors part
+      const seal = $('.env-seal-art', env);
+      const mark = $('.bar-mark svg').getBoundingClientRect();
+      env.style.setProperty('--fly-x', (mark.left + mark.width / 2 - (seal.offsetLeft + seal.offsetWidth / 2)) + 'px');
+      env.style.setProperty('--fly-y', (mark.top + mark.height / 2 - (seal.offsetTop + seal.offsetHeight / 2)) + 'px');
+      env.style.setProperty('--fly-s', (mark.width * 1.25 / seal.offsetWidth).toFixed(3));
+      env.classList.add('is-flying', 'is-open');
       html.classList.remove('env-on'); // lets the painting settle while the doors part
-    }, 560);
-    setTimeout(finishOpen, 560 + 1600);
+    }, 620);
+    setTimeout(finishOpen, 620 + 1650);
   }
   function showEnvelope() {
     opening = false;
