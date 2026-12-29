@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build /a/rsvp and /k/rsvp from rsvp/index.html.
+"""Build /a/rsvp, /k/rsvp and /k/rsvp-full from rsvp/index.html.
 
 /k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
-and there is no Baraat (her guests join at the wedding).
+there is no Baraat (her guests join at the wedding), and no "Getting there" or
+"Between celebrations" sections. /k/rsvp-full is the same with those two sections kept.
 /a/rsvp is the copy Anshul's family sends (Anshul first, the Chauhan family first).
-Both load the CSS, JS and pictures from /rsvp, so only the HTML is copied.
+All of them load the CSS, JS and pictures from /rsvp, so only the HTML is copied.
 
 Edit rsvp/index.html, then run:  python3 _tools/build_variants.py
 (The folder starts with "_" so GitHub Pages does not publish it.)
@@ -24,12 +25,12 @@ def swap(text, old, new, expect=None):
     return text.replace(old, new)
 
 
-def shared(html, side):
+def shared(html, side, path="rsvp"):
     # pictures, CSS and JS live once, in /rsvp
     html = re.sub(r'(href|src|srcset)="assets/', r'\1="/rsvp/assets/', html)
     html = swap(html, 'href="site.css?', 'href="/rsvp/site.css?', 1)
     html = swap(html, 'src="site.js?', 'src="/rsvp/site.js?', 1)
-    html = swap(html, 'content="https://kishuandanshul.com/rsvp/"', f'content="https://kishuandanshul.com/{side}/rsvp/"', 1)
+    html = swap(html, 'content="https://kishuandanshul.com/rsvp/"', f'content="https://kishuandanshul.com/{side}/{path}/"', 1)
     html = swap(html, '<html lang="en">', f'<html lang="en" data-side="{side}">', 1)
     return html
 
@@ -73,13 +74,22 @@ def kishika_side(html):
     return html
 
 
-def write(side, html):
-    out = ROOT / side / "rsvp" / "index.html"
+def without_travel(html):
+    # drop "Getting there" and "Between celebrations", and the Travel link in the header
+    html, n = re.subn(r'[ \t]*<!-- =+ Getting there =+ -->.*?<section class="explore".*?</section>\n', '', html, flags=re.S)
+    if n != 1:
+        raise SystemExit("build_variants: couldn't find the travel and explore sections. Update this script.")
+    return swap(html, '    <a href="#travel">Travel</a>\n', '', 1)
+
+
+def write(folder, html):
+    out = ROOT / folder / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     banner = "<!-- Generated from rsvp/index.html by _tools/build_variants.py. Edit that file, not this one. -->\n"
     out.write_text(html.replace("<!DOCTYPE html>\n", "<!DOCTYPE html>\n" + banner, 1), encoding="utf-8")
     print("wrote", out.relative_to(ROOT))
 
 
-write("k", kishika_side(shared(SOURCE, "k")))
-write("a", anshul_first(shared(SOURCE, "a")))
+write("k/rsvp", without_travel(kishika_side(shared(SOURCE, "k"))))
+write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "rsvp-full")))
+write("a/rsvp", anshul_first(shared(SOURCE, "a")))
