@@ -275,11 +275,22 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
 
 .stop-when { font: 400 14px/1.4 var(--sans); letter-spacing: .05em; color: var(--cream-2); padding-top: .2em; }
 .stop-when span { display: inline-block; margin-left: .5em; color: var(--gold-2); }
-.stop-venue a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(223, 195, 140, .55); text-underline-offset: 4px; }
-.stop-venue a:hover { color: var(--cream); }
 .emo { display: inline-block; margin-right: .35em; font-style: normal; font-size: .95em; }
 .stop h3 { margin-top: 10px; font: 500 clamp(36px, 10vw, 50px)/1 var(--serif); color: var(--cream); }
 .stop-venue { margin-top: 6px; font: italic 400 21px/1.3 var(--serif); color: var(--gold-2); }
+.stop-map { margin-top: 10px; }
+/* "Get directions": a small pill, so older guests can see the map is a link */
+.map-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px 5px; border: 1px solid rgba(223, 195, 140, .85); border-radius: 999px;
+  font: 400 12.5px/1 var(--sans); letter-spacing: .05em; color: var(--gold-2); text-decoration: none;
+  transition: background-color .2s, color .2s;
+}
+.map-btn::after { content: ""; position: absolute; inset: -8px -4px; } /* a bigger area to tap than the pill */
+.map-btn svg { width: 12px; height: 12px; margin-top: -2px; flex: none; }
+.map-btn:hover { background: var(--gold-2); color: var(--olive-deep); }
+.map-btn--ink { border-color: var(--wine); color: var(--wine); }
+.map-btn--ink:hover { background: var(--wine); color: var(--parch-2); }
 .stop-body > p:not([class]) { margin-top: 12px; font-size: 19px; line-height: 1.55; color: var(--cream); text-wrap: pretty; }
 .stop-wear { margin-top: 14px; font: 400 14px/1.6 var(--sans); letter-spacing: .02em; color: var(--cream-2); padding-top: .15em; }
 .swatches { display: flex; gap: 5px; margin: 0 0 8px; }
@@ -363,8 +374,6 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
 .venue h3 { font: 500 31px/1.1 var(--serif); }
 .venue-what { margin-top: 8px; font: italic 400 19px/1.45 var(--serif); color: var(--ink-2); }
 .venue-map { margin-top: 12px; font: 400 15px/1.4 var(--sans); padding-top: .15em; }
-.venue-map a { color: var(--wine); text-underline-offset: 4px; }
-.venue-map a:hover { color: var(--ink-2); }
 .venue-map--soon { color: var(--ink-2); opacity: .75; }
 .ways {
   max-width: 1040px; margin: 60px auto 0; padding-top: 40px; display: grid; gap: 28px;
