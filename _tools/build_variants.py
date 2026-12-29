@@ -25,6 +25,14 @@ def swap(text, old, new, expect=None):
     return text.replace(old, new)
 
 
+def resub(text, pattern, repl, what, expect=1, flags=0):
+    """re.sub that fails loudly unless it matched exactly `expect` times."""
+    text, n = re.subn(pattern, repl, text, flags=flags)
+    if n != expect:
+        raise SystemExit(f"build_variants: expected {expect} {what}, found {n}. Update this script.")
+    return text
+
+
 def shared(html, side, path="rsvp"):
     # pictures, CSS and JS live once, in /rsvp
     html = re.sub(r'(href|src|srcset)="assets/', r'\1="/rsvp/assets/', html)
@@ -40,26 +48,19 @@ def anshul_first(html):
     html = swap(html, "Kishika &amp; Anshul", "Anshul &amp; Kishika")
     html = swap(html, "the Goyal and Chauhan families", "the Chauhan and Goyal families")
     # the two name blocks in the hero: Kishika's (name + parents), then Anshul's
-    hero = re.compile(
+    hero = (
         r'(?P<k>[ \t]*<p class="f-name"[^>]*>Kishika</p>\n[ \t]*<p class="f-par">daughter of .*?</p>\n)'
         r'(?P<amp>[ \t]*<p class="f-amp".*?</p>\n)'
         r'(?P<a>[ \t]*<p class="f-name"[^>]*>Anshul</p>\n[ \t]*<p class="f-par">son of .*?</p>\n)'
     )
-    html, n = hero.subn(lambda m: m["a"] + m["amp"] + m["k"], html)
-    if n != 1:
-        raise SystemExit("build_variants: couldn't find the hero name blocks. Update this script.")
-    return html
+    return resub(html, hero, lambda m: m["a"] + m["amp"] + m["k"], "hero name blocks")
 
 
 def kishika_side(html):
     # "11:00 am" -> "11:00 am onwards" on every event time
-    html, n = re.subn(r'(</span>\d{1,2}:\d\d [ap]m)(</span></time>)', r'\1 onwards\2', html)
-    if n != 4:
-        raise SystemExit(f"build_variants: expected 4 event times, found {n}. Update this script.")
+    html = resub(html, r'(</span>\d{1,2}:\d\d [ap]m)(</span></time>)', r'\1 onwards\2', "event times", expect=4)
     # drop the Baraat stop, then re-alternate the remaining stops left/right
-    html, n = re.subn(r'[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>.*?</li>\n', '', html, flags=re.S)
-    if n != 1:
-        raise SystemExit("build_variants: couldn't find the Baraat stop. Update this script.")
+    html = resub(html, r'[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>.*?</li>\n', '', "Baraat stop", flags=re.S)
     sides = iter("lr" * 4)
     html = re.sub(r'<li class="stop" data-side="[lr]">', lambda m: f'<li class="stop" data-side="{next(sides)}">', html)
     html = swap(html, "Four celebrations over two days", "Three celebrations over two days", 1)
@@ -76,9 +77,8 @@ def kishika_side(html):
 
 def without_travel(html):
     # drop "Getting there" and "Between celebrations", and the Travel link in the header
-    html, n = re.subn(r'[ \t]*<!-- =+ Getting there =+ -->.*?<section class="explore".*?</section>\n', '', html, flags=re.S)
-    if n != 1:
-        raise SystemExit("build_variants: couldn't find the travel and explore sections. Update this script.")
+    html = resub(html, r'[ \t]*<!-- =+ Getting there =+ -->.*?<section class="explore".*?</section>\n', '',
+                 "travel-through-explore block", flags=re.S)
     return swap(html, '    <a href="#travel">Travel</a>\n', '', 1)
 
 
