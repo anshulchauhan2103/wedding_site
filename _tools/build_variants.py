@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build /a/rsvp and /k/rsvp from rsvp/index.html.
 
-/k/rsvp is the copy Kishika's family sends (Kishika first, same as /rsvp).
+/k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
+and there is no Baraat (her guests join at the wedding).
 /a/rsvp is the copy Anshul's family sends (Anshul first, the Chauhan family first).
 Both load the CSS, JS and pictures from /rsvp, so only the HTML is copied.
 
@@ -49,6 +50,29 @@ def anshul_first(html):
     return html
 
 
+def kishika_side(html):
+    # "11:00 am" -> "11:00 am onwards" on every event time
+    html, n = re.subn(r'(</span>\d{1,2}:\d\d [ap]m)(</span></time>)', r'\1 onwards\2', html)
+    if n != 4:
+        raise SystemExit(f"build_variants: expected 4 event times, found {n}. Update this script.")
+    # drop the Baraat stop, then re-alternate the remaining stops left/right
+    html, n = re.subn(r'[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>.*?</li>\n', '', html, flags=re.S)
+    if n != 1:
+        raise SystemExit("build_variants: couldn't find the Baraat stop. Update this script.")
+    sides = iter("lr" * 4)
+    html = re.sub(r'<li class="stop" data-side="[lr]">', lambda m: f'<li class="stop" data-side="{next(sides)}">', html)
+    html = swap(html, "Four celebrations over two days", "Three celebrations over two days", 1)
+    html = swap(html, "Add all four to your calendar", "Add all three to your calendar", 1)
+    html = swap(html, "the exchange of rings, the Baraat and the wedding itself", "the exchange of rings and the wedding itself", 1)
+    html = swap(html, "<b>Baraat and the Wedding</b><small>Thursday evening, Roche Harbour and Arzoo Resorts</small>",
+                "<b>The Wedding</b><small>Thursday evening, Arzoo Resorts</small>", 1)
+    html = swap(html, "Ring Ceremony, Wednesday evening<br>The Baraat sets off from here on Thursday",
+                "Ring Ceremony, Wednesday evening", 1)
+    if "Baraat" in html:
+        raise SystemExit("build_variants: /k still mentions the Baraat somewhere. Update this script.")
+    return html
+
+
 def write(side, html):
     out = ROOT / side / "rsvp" / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -57,5 +81,5 @@ def write(side, html):
     print("wrote", out.relative_to(ROOT))
 
 
-write("k", shared(SOURCE, "k"))
+write("k", kishika_side(shared(SOURCE, "k")))
 write("a", anshul_first(shared(SOURCE, "a")))

@@ -318,7 +318,7 @@
     { name: 'Ring Ceremony and cocktails', start: '20270127T133000Z', end: '20270127T183000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
     { name: 'Baraat', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh' },
     { name: 'The Wedding', start: '20270128T143000Z', end: '20270128T193000Z', where: 'Arzoo Resorts, Ramgarh Road, Chandigarh' }
-  ];
+  ].filter(e => !(SIDE === 'k' && e.name === 'Baraat')); // Kishika's guests don't join the Baraat
   function downloadIcs() {
     const esc = s => s.replace(/([,;\\])/g, '\\$1');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
@@ -345,7 +345,7 @@
   const form = $('#rsvpForm');
   if (form) {
     const STORE = 'ka_wedding_rsvp_v2';
-    const LABELS = { 'Haldi': 'Haldi', 'Engagement & Cocktail': 'Ring Ceremony', 'Wedding': 'Baraat and the Wedding' };
+    const LABELS = { 'Haldi': 'Haldi', 'Engagement & Cocktail': 'Ring Ceremony', 'Wedding': SIDE === 'k' ? 'The Wedding' : 'Baraat and the Wedding' };
     const sent = $('#sent');
     const errEl = $('#formError');
     const btn = $('#sendBtn');

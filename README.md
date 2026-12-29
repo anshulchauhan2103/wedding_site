@@ -11,7 +11,7 @@ Hosted on GitHub Pages at [kishuandanshul.com](https://kishuandanshul.com).
 | `/` | Save-the-date, links guests on to the invitation |
 | `/rsvp` | The wedding website: envelope opening, families, the four celebrations, RSVP, travel |
 | `/a/rsvp` | Same invitation, the copy Anshul's family sends: Anshul and the Chauhan family first (`/a` opens it) |
-| `/k/rsvp` | Same invitation, the copy Kishika's family sends: Kishika first (`/k` opens it) |
+| `/k/rsvp` | The copy Kishika's family sends: Kishika first, times say "onwards", no Baraat (`/k` opens it) |
 | `/invite` | The earlier one-page invitation (gold timeline style) |
 | `/rsvp-old` | Copy of the RSVP site before the December 2026 redesign |
 
