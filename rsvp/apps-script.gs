@@ -15,11 +15,11 @@ const TABS = {
     name: 'RSVPs',
     headers: ['Submitted', 'Name', 'Phone / Email', 'Attending', 'Guests',
               'Haldi', 'Engagement & Cocktail', 'Wedding (Baraat & Varmala)',
-              'Song request', 'Message'],
+              'Song request', 'Message', 'Invited by'],
     row: d => [new Date(), d.name, d.contact, d.attending === 'yes' ? 'Yes' : 'No',
                d.attending === 'yes' ? d.guests : 0,
                has(d, 'Haldi'), has(d, 'Engagement & Cocktail'), has(d, 'Wedding'),
-               d.song, d.note],
+               d.song, d.note, d.invitedBy],
   },
   wish: {
     name: 'Blessings',
@@ -53,6 +53,12 @@ function doPost(e) {
       sh.appendRow(tab.headers);
       sh.getRange(1, 1, 1, tab.headers.length).setFontWeight('bold');
       sh.setFrozenRows(1);
+    }
+    // a tab made before a column was added gets the missing header cells
+    const have = sh.getLastColumn();
+    if (have < tab.headers.length) {
+      sh.getRange(1, have + 1, 1, tab.headers.length - have)
+        .setValues([tab.headers.slice(have)]).setFontWeight('bold');
     }
     sh.appendRow(tab.row(d).map(clean));
     return json({ ok: true });

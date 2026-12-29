@@ -6,6 +6,10 @@
   const html = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxq17aoDWX-8Q_P5vSdJC7w_u4KucB4SOV6nvkR1ilF9n14vId_sJPozNpyU2JfZz6f/exec';
+  // /a/rsvp is the copy Anshul's family sends (his name first), /k/rsvp is Kishika's
+  const SIDE = html.dataset.side || '';
+  const COUPLE = SIDE === 'a' ? 'Anshul and Kishika' : 'Kishika and Anshul';
+  const INVITED_BY = { a: "Anshul's family", k: "Kishika's family" }[SIDE] || 'Main link';
   const fontsReady = Promise.race([
     document.fonts ? document.fonts.ready : Promise.resolve(),
     new Promise(r => setTimeout(r, 1600))
@@ -318,18 +322,18 @@
   function downloadIcs() {
     const esc = s => s.replace(/([,;\\])/g, '\\$1');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kishika and Anshul//Wedding//EN', 'CALSCALE:GREGORIAN'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${COUPLE}//Wedding//EN`, 'CALSCALE:GREGORIAN'];
     EVENTS.forEach((e, i) => {
       lines.push('BEGIN:VEVENT', `UID:kishika-anshul-${i}@kishuandanshul.com`, `DTSTAMP:${stamp}`,
-        `DTSTART:${e.start}`, `DTEND:${e.end}`, `SUMMARY:${esc(e.name + ' · Kishika & Anshul')}`,
-        `LOCATION:${esc(e.where)}`, 'URL:https://kishuandanshul.com/rsvp/', 'END:VEVENT');
+        `DTSTART:${e.start}`, `DTEND:${e.end}`, `SUMMARY:${esc(`${e.name} · ${COUPLE.replace(' and ', ' & ')}`)}`,
+        `LOCATION:${esc(e.where)}`, `URL:https://kishuandanshul.com${location.pathname}`, 'END:VEVENT');
     });
     lines.push('END:VCALENDAR');
     const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Kishika-and-Anshul-wedding.ics';
+    a.download = `${COUPLE.replace(/ /g, '-')}-wedding.ics`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -372,8 +376,8 @@
       $('#sentTitle').textContent = yes ? `Thank you, ${first}!` : `Thank you, ${first}`;
       if (yes) {
         $('#sentText').textContent = rec.guests > 1
-          ? `Your RSVP for ${rec.guests} is in. Kishika and Anshul can't wait to celebrate with you all.`
-          : "Your RSVP is in. Kishika and Anshul can't wait to celebrate with you.";
+          ? `Your RSVP for ${rec.guests} is in. ${COUPLE} can't wait to celebrate with you all.`
+          : `Your RSVP is in. ${COUPLE} can't wait to celebrate with you.`;
       } else {
         $('#sentText').textContent = "We'll miss you, and we're grateful for your blessings.";
       }
@@ -426,7 +430,8 @@
         guests: yes ? guestCount() : 0,
         song: yes ? form.song.value.trim() : '',
         note: form.note.value.trim(),
-        events: yes ? events : []
+        events: yes ? events : [],
+        invitedBy: INVITED_BY
       };
       btn.disabled = true;
       btn.textContent = 'Sending…';
