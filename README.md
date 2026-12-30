@@ -10,7 +10,7 @@ Hosted on GitHub Pages at [kishuandanshul.com](https://kishuandanshul.com).
 |---|---|
 | `/` | Save-the-date, links guests on to the invitation |
 | `/rsvp` | The wedding website: envelope opening, families, the four celebrations, RSVP, travel |
-| `/a/rsvp` | Same invitation, the copy Anshul's family sends: Anshul and the Chauhan family first (`/a` opens it) |
+| `/a/rsvp` | The copy Anshul's family sends: Anshul and the Chauhan family first, plus the Bhaat on Thursday at 11 am (`/a` opens it) |
 | `/k/rsvp` | The copy Kishika's family sends: Kishika first, times say "onwards", no Baraat, no travel or Chandigarh sections (`/k` opens it) |
 | `/k/rsvp-full` | Kishika's copy with the "Getting there" and "Between celebrations" sections kept |
 | `/invite` | The earlier one-page invitation (gold timeline style) |

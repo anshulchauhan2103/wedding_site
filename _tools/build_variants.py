@@ -4,7 +4,8 @@
 /k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
 there is no Baraat (her guests join at the wedding), and no "Getting there" or
 "Between celebrations" sections. /k/rsvp-full is the same with those two sections kept.
-/a/rsvp is the copy Anshul's family sends (Anshul first, the Chauhan family first).
+/a/rsvp is the copy Anshul's family sends: Anshul and the Chauhan family first, plus
+the Bhaat on Thursday morning.
 All of them load the CSS, JS and pictures from /rsvp, so only the HTML is copied.
 
 Edit rsvp/index.html, then run:  python3 _tools/build_variants.py
@@ -43,7 +44,30 @@ def shared(html, side, path="rsvp"):
     return html
 
 
-def anshul_first(html):
+def realternate(html):
+    # stops zig-zag along the road: left, right, left...
+    sides = iter("lr" * 5)
+    return re.sub(r'<li class="stop" data-side="[lr]">', lambda m: f'<li class="stop" data-side="{next(sides)}">', html)
+
+
+BHAAT = """\
+        <li class="stop" data-side="l">
+          <div class="stop-pin" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><ellipse cx="12" cy="16" rx="9" ry="3.2"/><circle cx="8" cy="13.4" r="1.7"/><circle cx="16" cy="13.4" r="1.7"/><path d="M12 13.6c-1.3 0-2-.8-2-1.8 0-1.3 1.2-2 2-3.8.8 1.8 2 2.5 2 3.8 0 1-.7 1.8-2 1.8z"/></g></svg>
+          </div>
+          <span class="stop-place" aria-hidden="true">Roche Harbour</span>
+          <article class="stop-body">
+            <p class="stop-when"><time datetime="2027-01-28T11:00+05:30">Thursday, 28 January <span><span class="emo" aria-hidden="true">🕚</span>11:00 am</span></time></p>
+            <h3>Bhaat</h3>
+            <p class="stop-venue"><span class="emo" aria-hidden="true">📍</span>Roche Harbour</p>
+            <p class="stop-map"><a class="map-btn" href="https://share.google/9RLYWoo5myrIhyhZA" target="_blank" rel="noopener" aria-label="Get directions to Roche Harbour"><svg aria-hidden="true"><use href="#pinIcon"/></svg>Get directions</a></p>
+            <p>Anshul's nanihal, led by his mama, arrives with gifts and blessings for the wedding.</p>
+          </article>
+        </li>
+"""
+
+
+def anshul_side(html):
     html = swap(html, "Kishika and Anshul", "Anshul and Kishika")
     html = swap(html, "Kishika &amp; Anshul", "Anshul &amp; Kishika")
     html = swap(html, "the Goyal and Chauhan families", "the Chauhan and Goyal families")
@@ -53,7 +77,16 @@ def anshul_first(html):
         r'(?P<amp>[ \t]*<p class="f-amp".*?</p>\n)'
         r'(?P<a>[ \t]*<p class="f-name"[^>]*>Anshul</p>\n[ \t]*<p class="f-par">son of .*?</p>\n)'
     )
-    return resub(html, hero, lambda m: m["a"] + m["amp"] + m["k"], "hero name blocks")
+    html = resub(html, hero, lambda m: m["a"] + m["amp"] + m["k"], "hero name blocks")
+    # the Bhaat, on Thursday morning, goes just before the Baraat
+    html = resub(html, r'^(?=[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>)', BHAAT, "Baraat stop",
+                 flags=re.S | re.M)
+    html = realternate(html)
+    html = swap(html, "Four celebrations over two days", "Five celebrations over two days", 1)
+    html = swap(html, "Add all four to your calendar", "Add all five to your calendar", 1)
+    html = swap(html, "the exchange of rings, the Baraat and the wedding itself", "the exchange of rings, the Bhaat, the Baraat and the wedding itself", 1)
+    return swap(html, "Ring Ceremony, Wednesday evening<br>The Baraat sets off from here on Thursday",
+                "Ring Ceremony, Wednesday evening<br>Bhaat, Thursday morning<br>The Baraat sets off from here on Thursday evening", 1)
 
 
 def kishika_side(html):
@@ -61,8 +94,7 @@ def kishika_side(html):
     html = resub(html, r'(</span>\d{1,2}:\d\d [ap]m)(</span></time>)', r'\1 onwards\2', "event times", expect=4)
     # drop the Baraat stop, then re-alternate the remaining stops left/right
     html = resub(html, r'[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>.*?</li>\n', '', "Baraat stop", flags=re.S)
-    sides = iter("lr" * 4)
-    html = re.sub(r'<li class="stop" data-side="[lr]">', lambda m: f'<li class="stop" data-side="{next(sides)}">', html)
+    html = realternate(html)
     html = swap(html, "Four celebrations over two days", "Three celebrations over two days", 1)
     html = swap(html, "Add all four to your calendar", "Add all three to your calendar", 1)
     html = swap(html, "the exchange of rings, the Baraat and the wedding itself", "the exchange of rings and the wedding itself", 1)
@@ -92,4 +124,4 @@ def write(folder, html):
 
 write("k/rsvp", without_travel(kishika_side(shared(SOURCE, "k"))))
 write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "rsvp-full")))
-write("a/rsvp", anshul_first(shared(SOURCE, "a")))
+write("a/rsvp", anshul_side(shared(SOURCE, "a")))

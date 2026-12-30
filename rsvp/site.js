@@ -316,9 +316,10 @@
   const EVENTS = [
     { name: 'Haldi', start: '20270127T053000Z', end: '20270127T083000Z', where: 'Rowden Coast, Roche Harbour, Ramgarh Road, Chandigarh' },
     { name: 'Ring Ceremony and cocktails', start: '20270127T133000Z', end: '20270127T183000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
-    { name: 'Baraat', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh' },
+    { name: 'Bhaat', start: '20270128T053000Z', end: '20270128T083000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh', only: 'a' },
+    { name: 'Baraat', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh', not: 'k' },
     { name: 'The Wedding', start: '20270128T143000Z', end: '20270128T193000Z', where: 'Arzoo Resorts, Ramgarh Road, Chandigarh' }
-  ].filter(e => !(SIDE === 'k' && e.name === 'Baraat')); // Kishika's guests don't join the Baraat
+  ].filter(e => (!e.only || e.only === SIDE) && e.not !== SIDE); // the Bhaat is on /a only; /k has no Baraat
   function downloadIcs() {
     const esc = s => s.replace(/([,;\\])/g, '\\$1');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
