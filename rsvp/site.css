@@ -27,6 +27,19 @@
   --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Hindi pages (/a-h/...): Tiro Devanagari Hindi and Mukta set the text, numbers included */
+html[lang="hi"] {
+  --serif: "Tiro Devanagari Hindi", "Cormorant Garamond", Georgia, serif;
+  --sans: "Mukta", "Josefin Sans", system-ui, sans-serif;
+  --script: "Tiro Devanagari Hindi", serif;
+}
+html[lang="hi"] body * { letter-spacing: normal !important; } /* tracking breaks the shirorekha line */
+html[lang="hi"] .f-name { font-size: clamp(42px, 12vw, 56px); line-height: 1.35; }
+/* Devanagari reads smaller than Latin at the same size, so the small sans text steps up */
+html[lang="hi"] :is(.hero-small, .map-btn, .env-skip) { font-size: 15px; }
+html[lang="hi"] :is(.btn, .bar-nav a, .f-par, .stop-when, .stop-wear, .form label, .form legend, .choice-opt span,
+  .check-text small, .form-error, .sent-events, .venue-map, .way h3, .places a) { font-size: 16.5px; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--bar-h); }
 body {

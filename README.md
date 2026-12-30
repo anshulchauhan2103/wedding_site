@@ -12,6 +12,8 @@ Hosted on GitHub Pages at [kishuandanshul.com](https://kishuandanshul.com).
 | `/rsvp` | The wedding website: envelope opening, families, the four celebrations, RSVP, travel |
 | `/a/rsvp` | The copy Anshul's family sends: Anshul and the Chauhan family first, plus the Bhaat on Thursday at 11 am (`/a` opens it) |
 | `/a/rsvp-wedding` | Anshul's copy with only the wedding day, Thursday 28 January: Baraat and Wedding (no Bhaat) |
+| `/a-h/rsvp` | `/a/rsvp` in Hindi (`/a-h` opens it) |
+| `/a-h/rsvp-wedding` | `/a/rsvp-wedding` in Hindi |
 | `/k/rsvp` | The copy Kishika's family sends: Kishika first, times say "onwards", no Baraat, no travel or Chandigarh sections (`/k` opens it) |
 | `/k/rsvp-full` | Kishika's copy with the "Getting there" and "Between celebrations" sections kept |
 | `/invite` | The earlier one-page invitation (gold timeline style) |
@@ -19,7 +21,7 @@ Hosted on GitHub Pages at [kishuandanshul.com](https://kishuandanshul.com).
 
 `/rsvp` is `rsvp/index.html` + `rsvp/site.css` + `rsvp/site.js`; bump the `?v=` on those two links after editing so phones load the new files. RSVPs go to the Google Sheet through `rsvp/apps-script.gs`; the "Invited by" column says which link the guest used.
 
-`a/rsvp/`, `a/rsvp-wedding/`, `k/rsvp/` and `k/rsvp-full/` are generated from `rsvp/index.html` and share its CSS, JS and pictures. After editing `rsvp/index.html`, run `python3 _tools/build_variants.py` to rebuild them.
+`a/rsvp/`, `a/rsvp-wedding/`, `a-h/rsvp/`, `a-h/rsvp-wedding/`, `k/rsvp/` and `k/rsvp-full/` are generated from `rsvp/index.html` and share its CSS, JS and pictures. After editing `rsvp/index.html`, run `python3 _tools/build_variants.py` to rebuild them. The Hindi text lives in the `HINDI` table in that script; the build stops if any English is left untranslated.
 
 ## Editing the save-the-date
 

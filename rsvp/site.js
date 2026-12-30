@@ -8,9 +8,14 @@
   const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxq17aoDWX-8Q_P5vSdJC7w_u4KucB4SOV6nvkR1ilF9n14vId_sJPozNpyU2JfZz6f/exec';
   // /a/rsvp is the copy Anshul's family sends (his name first), /k/rsvp is Kishika's
   const SIDE = html.dataset.side || '';
-  const COUPLE = SIDE === 'a' ? 'Anshul and Kishika' : 'Kishika and Anshul';
-  // /a/rsvp-wedding (the wedding day only) carries data-day="20270128" on <html>
-  const INVITED_BY = ({ a: "Anshul's family", k: "Kishika's family" }[SIDE] || 'Main link') + (html.dataset.day ? ' (wedding day)' : '');
+  // /a-h/... are Anshul's pages in Hindi (<html lang="hi">); t('English', 'हिन्दी') picks the page's language
+  const HI = html.lang === 'hi';
+  const t = (en, hi) => (HI ? hi : en);
+  const COUPLE_EN = SIDE === 'a' ? 'Anshul and Kishika' : 'Kishika and Anshul';
+  const COUPLE = t(COUPLE_EN, SIDE === 'a' ? 'अंशुल और किशिका' : 'किशिका और अंशुल');
+  // the wedding-day-only pages carry data-day="20270128" on <html>
+  const INVITED_BY = ({ a: "Anshul's family", k: "Kishika's family" }[SIDE] || 'Main link') +
+    (html.dataset.day ? ' (wedding day)' : '') + (HI ? ' (Hindi)' : '');
   const fontsReady = Promise.race([
     document.fonts ? document.fonts.ready : Promise.resolve(),
     new Promise(r => setTimeout(r, 1600))
@@ -315,19 +320,22 @@
 
   /* ---------------- Calendar (.ics) ---------------- */
   const EVENTS = [
-    { name: 'Haldi', start: '20270127T053000Z', end: '20270127T083000Z', where: 'Rowden Coast, Roche Harbour, Ramgarh Road, Chandigarh' },
-    { name: 'Ring Ceremony and cocktails', start: '20270127T133000Z', end: '20270127T183000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
-    { name: 'Bhaat', start: '20270128T053000Z', end: '20270128T083000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
-    { name: 'Baraat', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh' },
-    { name: 'The Wedding', start: '20270128T143000Z', end: '20270128T193000Z', where: 'Arzoo Resorts, Ramgarh Road, Chandigarh' }
-  ].filter(e => $$('.stop h3').some(h => e.name.startsWith(h.textContent))); // only the events this page shows
+    { name: 'Haldi', hi: 'हल्दी', start: '20270127T053000Z', end: '20270127T083000Z', where: 'Rowden Coast, Roche Harbour, Ramgarh Road, Chandigarh' },
+    { name: 'Ring Ceremony and cocktails', hi: 'रिंग सेरेमनी और कॉकटेल', start: '20270127T133000Z', end: '20270127T183000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
+    { name: 'Bhaat', hi: 'भात', start: '20270128T053000Z', end: '20270128T083000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
+    { name: 'Baraat', hi: 'बारात', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh' },
+    { name: 'The Wedding', hi: 'विवाह', start: '20270128T143000Z', end: '20270128T193000Z', where: 'Arzoo Resorts, Ramgarh Road, Chandigarh' }
+  ];
+  // only the events this page shows, matched on their start time ("2027-01-27T11:00+05:30" -> "20270127T053000Z")
+  const shownStarts = $$('.stop time').map(el => new Date(el.dateTime).toISOString().replace(/[-:]|\.\d+/g, ''));
+  const PAGE_EVENTS = EVENTS.filter(e => shownStarts.includes(e.start));
   function downloadIcs() {
     const esc = s => s.replace(/([,;\\])/g, '\\$1');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${COUPLE}//Wedding//EN`, 'CALSCALE:GREGORIAN'];
-    EVENTS.forEach((e, i) => {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${COUPLE_EN}//Wedding//EN`, 'CALSCALE:GREGORIAN'];
+    PAGE_EVENTS.forEach((e, i) => {
       lines.push('BEGIN:VEVENT', `UID:kishika-anshul-${i}@kishuandanshul.com`, `DTSTAMP:${stamp}`,
-        `DTSTART:${e.start}`, `DTEND:${e.end}`, `SUMMARY:${esc(`${e.name} · ${COUPLE.replace(' and ', ' & ')}`)}`,
+        `DTSTART:${e.start}`, `DTEND:${e.end}`, `SUMMARY:${esc(`${t(e.name, e.hi)} · ${COUPLE.replace(' and ', ' & ')}`)}`,
         `LOCATION:${esc(e.where)}`, `URL:https://kishuandanshul.com${location.pathname}`, 'END:VEVENT');
     });
     lines.push('END:VCALENDAR');
@@ -335,7 +343,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${COUPLE.replace(/ /g, '-')}-wedding.ics`;
+    a.download = `${COUPLE_EN.replace(/ /g, '-')}-wedding.ics`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -347,7 +355,11 @@
   const form = $('#rsvpForm');
   if (form) {
     const STORE = 'ka_wedding_rsvp_v2';
-    const LABELS = { 'Haldi': 'Haldi', 'Engagement & Cocktail': 'Ring Ceremony', 'Wedding': SIDE === 'k' ? 'The Wedding' : 'Baraat and the Wedding' };
+    const LABELS = {
+      'Haldi': t('Haldi', 'हल्दी'),
+      'Engagement & Cocktail': t('Ring Ceremony', 'रिंग सेरेमनी'),
+      'Wedding': SIDE === 'k' ? 'The Wedding' : t('Baraat and the Wedding', 'बारात और विवाह')
+    };
     const sent = $('#sent');
     const errEl = $('#formError');
     const btn = $('#sendBtn');
@@ -375,13 +387,16 @@
     function showSent(rec, isNew) {
       const yes = rec.attending === 'yes';
       const first = (rec.name || '').split(/\s+/)[0];
-      $('#sentTitle').textContent = yes ? `Thank you, ${first}!` : `Thank you, ${first}`;
+      $('#sentTitle').textContent = `${t('Thank you', 'धन्यवाद')}, ${first}${yes ? '!' : ''}`;
       if (yes) {
         $('#sentText').textContent = rec.guests > 1
-          ? `Your RSVP for ${rec.guests} is in. ${COUPLE} can't wait to celebrate with you all.`
-          : `Your RSVP is in. ${COUPLE} can't wait to celebrate with you.`;
+          ? t(`Your RSVP for ${rec.guests} is in. ${COUPLE} can't wait to celebrate with you all.`,
+              `${rec.guests} लोगों का आपका RSVP मिल गया। ${COUPLE} आप सबके साथ जश्न मनाने के लिए उत्सुक हैं।`)
+          : t(`Your RSVP is in. ${COUPLE} can't wait to celebrate with you.`,
+              `आपका RSVP मिल गया। ${COUPLE} आपके साथ जश्न मनाने के लिए उत्सुक हैं।`);
       } else {
-        $('#sentText').textContent = "We'll miss you, and we're grateful for your blessings.";
+        $('#sentText').textContent = t("We'll miss you, and we're grateful for your blessings.",
+          'हमें आपकी कमी खलेगी। आपके आशीर्वाद के लिए आभार।');
       }
       const list = $('#sentEvents');
       list.innerHTML = '';
@@ -424,9 +439,9 @@
       const attending = form.attending.value;
       const yes = attending === 'yes';
       const events = $$('input[name="events"]:checked', form).map(c => c.value);
-      if (!name) { showError('Please add your name.'); form.name.focus(); return; }
-      if (!contact) { showError('Please add a phone number or email so we can reach you.'); form.contact.focus(); return; }
-      if (yes && !events.length) { showError('Choose at least one celebration you can attend.'); return; }
+      if (!name) { showError(t('Please add your name.', 'कृपया अपना नाम लिखें।')); form.name.focus(); return; }
+      if (!contact) { showError(t('Please add a phone number or email so we can reach you.', 'कृपया फ़ोन नंबर या ईमेल लिखें, ताकि हम आपसे संपर्क कर सकें।')); form.contact.focus(); return; }
+      if (yes && !events.length) { showError(t('Choose at least one celebration you can attend.', 'कम से कम एक समारोह चुनें जिसमें आप आ सकें।')); return; }
       const rec = {
         name, contact, attending,
         guests: yes ? guestCount() : 0,
@@ -436,7 +451,7 @@
         invitedBy: INVITED_BY
       };
       btn.disabled = true;
-      btn.textContent = 'Sending…';
+      btn.textContent = t('Sending…', 'भेजा जा रहा है…');
       try {
         const res = await fetch(SHEET_URL, {
           method: 'POST',
@@ -446,11 +461,11 @@
         const out = await res.json();
         if (!out.ok) throw new Error(out.error || 'not accepted');
       } catch (err) {
-        showError("Your RSVP didn't go through. Check your connection and try again.");
+        showError(t("Your RSVP didn't go through. Check your connection and try again.", 'आपका RSVP नहीं जा सका। अपना इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।'));
         return;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Send RSVP';
+        btn.textContent = t('Send RSVP', 'RSVP भेजें');
       }
       save(rec);
       showSent(rec, true);
