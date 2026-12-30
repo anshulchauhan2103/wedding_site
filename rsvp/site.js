@@ -9,9 +9,8 @@
   // /a/rsvp is the copy Anshul's family sends (his name first), /k/rsvp is Kishika's
   const SIDE = html.dataset.side || '';
   const COUPLE = SIDE === 'a' ? 'Anshul and Kishika' : 'Kishika and Anshul';
-  // /a/rsvp-wedding shows only the wedding day; its <html> carries data-day="20270128"
-  const DAY = html.dataset.day || '';
-  const INVITED_BY = ({ a: "Anshul's family", k: "Kishika's family" }[SIDE] || 'Main link') + (DAY ? ' (wedding day)' : '');
+  // /a/rsvp-wedding (the wedding day only) carries data-day="20270128" on <html>
+  const INVITED_BY = ({ a: "Anshul's family", k: "Kishika's family" }[SIDE] || 'Main link') + (html.dataset.day ? ' (wedding day)' : '');
   const fontsReady = Promise.race([
     document.fonts ? document.fonts.ready : Promise.resolve(),
     new Promise(r => setTimeout(r, 1600))
@@ -318,10 +317,10 @@
   const EVENTS = [
     { name: 'Haldi', start: '20270127T053000Z', end: '20270127T083000Z', where: 'Rowden Coast, Roche Harbour, Ramgarh Road, Chandigarh' },
     { name: 'Ring Ceremony and cocktails', start: '20270127T133000Z', end: '20270127T183000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
-    { name: 'Bhaat', start: '20270128T053000Z', end: '20270128T083000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh', only: 'a' },
-    { name: 'Baraat', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh', not: 'k' },
+    { name: 'Bhaat', start: '20270128T053000Z', end: '20270128T083000Z', where: 'Roche Harbour, Ramgarh Road, Chandigarh' },
+    { name: 'Baraat', start: '20270128T113000Z', end: '20270128T143000Z', where: 'From Roche Harbour to Arzoo Resorts, Ramgarh Road, Chandigarh' },
     { name: 'The Wedding', start: '20270128T143000Z', end: '20270128T193000Z', where: 'Arzoo Resorts, Ramgarh Road, Chandigarh' }
-  ].filter(e => (!e.only || e.only === SIDE) && e.not !== SIDE && e.start.startsWith(DAY)); // the Bhaat is on /a only; /k has no Baraat
+  ].filter(e => $$('.stop h3').some(h => e.name.startsWith(h.textContent))); // only the events this page shows
   function downloadIcs() {
     const esc = s => s.replace(/([,;\\])/g, '\\$1');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
