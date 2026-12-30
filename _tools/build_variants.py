@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build /a/rsvp, /k/rsvp and /k/rsvp-full from rsvp/index.html.
+"""Build /a/rsvp, /a/rsvp-wedding, /k/rsvp and /k/rsvp-full from rsvp/index.html.
 
 /k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
 there is no Baraat (her guests join at the wedding), and no "Getting there" or
 "Between celebrations" sections. /k/rsvp-full is the same with those two sections kept.
 /a/rsvp is the copy Anshul's family sends: Anshul and the Chauhan family first, plus
-the Bhaat on Thursday morning.
+the Bhaat on Thursday morning. /a/rsvp-wedding is Anshul's copy with only the
+wedding day, Thursday 28 January: the Bhaat, the Baraat and the wedding.
 All of them load the CSS, JS and pictures from /rsvp, so only the HTML is copied.
 
 Edit rsvp/index.html, then run:  python3 _tools/build_variants.py
@@ -107,6 +108,35 @@ def kishika_side(html):
     return html
 
 
+def wedding_day(html):
+    # Anshul's copy cut down to Thursday 28 January
+    html = swap(html, '<html lang="en" data-side="a">', '<html lang="en" data-side="a" data-day="20270128">', 1)
+    for event in ("Haldi", "Ring Ceremony"):
+        html = resub(html, rf'[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>{event}</h3>.*?</li>\n', '', f"{event} stop", flags=re.S)
+    html = realternate(html)
+    html = swap(html, "on 27 and 28 January 2027", "on 28 January 2027", 1)
+    html = swap(html, 'content="27 and 28 January 2027, Chandigarh.', 'content="28 January 2027, Chandigarh.', 1)
+    html = swap(html, "27 &amp; 28 January 2027, Chandigarh", "28 January 2027, Chandigarh", 1)
+    html = swap(html, "Two days of music, tradition and togetherness", "A day of music, tradition and togetherness", 1)
+    html = swap(html, "From marigold blessings at the Haldi to the exchange of rings, the Bhaat, the Baraat and the wedding itself",
+                "From the Bhaat in the morning to the Baraat and the wedding itself", 1)
+    html = swap(html, "Five celebrations over two days, from the Haldi to the wedding.",
+                "Three celebrations on Thursday, 28 January, from the Bhaat to the wedding.", 1)
+    html = swap(html, "Add all five to your calendar", "Add all three to your calendar", 1)
+    # only one celebration left to choose, so the choice goes and the reply counts for the wedding
+    html = resub(html, r'[ \t]*<fieldset class="field">\s*<legend>Which celebrations\?</legend>.*?</fieldset>\n',
+                 '          <input type="checkbox" name="events" value="Wedding" checked hidden>\n', "celebrations choice", flags=re.S)
+    html = swap(html, "Rowden Coast is at Roche Harbour, and Arzoo Resorts is next door, all on Ramgarh Road.",
+                "Arzoo Resorts is next door to Roche Harbour, both on Ramgarh Road.", 1)
+    html = resub(html, r'[ \t]*<li class="venue">(?:(?!</li>).)*?<h3>Rowden Coast</h3>.*?</li>\n', '', "Rowden Coast venue", flags=re.S)
+    html = swap(html, "Ring Ceremony, Wednesday evening<br>Bhaat, Thursday morning<br>The Baraat sets off from here on Thursday evening",
+                "Bhaat, Thursday morning<br>The Baraat sets off from here that evening", 1)
+    for gone in ("Haldi", "Ring Ceremony", "Rowden", "27 January", "Wednesday"):
+        if gone in html:
+            raise SystemExit(f"build_variants: /a/rsvp-wedding still mentions {gone!r}. Update this script.")
+    return html
+
+
 def without_travel(html):
     # drop "Getting there" and "Between celebrations", and the Travel link in the header
     html = resub(html, r'[ \t]*<!-- =+ Getting there =+ -->.*?<section class="explore".*?</section>\n', '',
@@ -125,3 +155,4 @@ def write(folder, html):
 write("k/rsvp", without_travel(kishika_side(shared(SOURCE, "k"))))
 write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "rsvp-full")))
 write("a/rsvp", anshul_side(shared(SOURCE, "a")))
+write("a/rsvp-wedding", wedding_day(anshul_side(shared(SOURCE, "a", "rsvp-wedding"))))

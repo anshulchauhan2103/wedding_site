@@ -450,6 +450,7 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
   .rsvp { padding: 116px 24px 124px; }
   .travel { padding: 116px 40px 120px; }
   .venues { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .venues:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); max-width: 700px; }
   .ways { grid-template-columns: repeat(4, 1fr); }
   .explore { padding: 116px 40px 124px; }
   .places { grid-template-columns: repeat(4, 1fr); }
