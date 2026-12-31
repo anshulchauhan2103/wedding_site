@@ -27,12 +27,15 @@
   --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Hindi pages (/a-h/...): Tiro Devanagari Hindi and Mukta set the text, numbers included */
+/* Hindi pages (/a-h/...): Amita's calligraphy for the names and headings, Laila for reading text,
+   Mukta for the small labels; all three carry their own numbers */
 html[lang="hi"] {
-  --serif: "Tiro Devanagari Hindi", "Cormorant Garamond", Georgia, serif;
+  --serif: "Laila", "Tiro Devanagari Hindi", Georgia, serif;
   --sans: "Mukta", "Josefin Sans", system-ui, sans-serif;
-  --script: "Tiro Devanagari Hindi", serif;
+  --script: "Amita", "Tiro Devanagari Hindi", serif;
 }
+html[lang="hi"] :is(.f-amp, h2, h3) { font-family: var(--script); font-weight: 400; font-style: normal; }
+html[lang="hi"] .way h3 { font-family: var(--sans); font-weight: 600; } /* small travel labels stay plain */
 html[lang="hi"] body * { letter-spacing: normal !important; } /* tracking breaks the shirorekha line */
 html[lang="hi"] .f-name { font-size: clamp(42px, 12vw, 56px); line-height: 1.35; }
 /* Devanagari reads smaller than Latin at the same size, so the small sans text steps up */

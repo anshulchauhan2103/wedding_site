@@ -300,8 +300,8 @@ HINDI_KEEP = re.compile(r"RSVP|IXC|NH&nbsp;44|&[a-z]+;")  # entities such as &nb
 def hindi(html):
     """Anshul's page, written in Hindi."""
     html = swap(html, '<html lang="en"', '<html lang="hi"', 1)
-    # Tiro's italic and Mukta carry the Devanagari text
-    html = swap(html, "family=Tiro+Devanagari+Hindi&display=swap", "family=Tiro+Devanagari+Hindi:ital@0;1&family=Mukta:wght@300;400;600&display=swap", 1)
+    # Amita (names, headings), Laila (reading text) and Mukta (labels) carry the Devanagari text
+    html = swap(html, "family=Tiro+Devanagari+Hindi&display=swap", "family=Tiro+Devanagari+Hindi&family=Amita:wght@400;700&family=Laila:wght@400;500&family=Mukta:wght@300;400;600&display=swap", 1)
     # between the two names: "अंशुल संग किशिका"
     html = swap(html, '<p class="f-amp" aria-hidden="true">&amp;</p>', '<p class="f-amp" aria-hidden="true">संग</p>', 1)
 
