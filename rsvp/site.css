@@ -313,6 +313,36 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
 .swatches i { width: 13px; height: 13px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(239, 230, 212, .35); }
 .journey-foot { margin-top: 64px; text-align: center; padding: 0 20px; }
 
+/* One event only (/k/rsvp-wedding): no road; the wedding stands alone in a palace arch and fills the screen */
+.journey--solo { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 72px 0 64px; }
+.solo { display: flex; justify-content: center; padding: 0 20px; }
+.solo-arch {
+  position: relative; width: min(100%, 470px); padding: 64px 30px 52px; text-align: center;
+  border: 1px solid rgba(223, 195, 140, .7);
+  border-radius: 50% 50% 10px 10px / 200px 200px 10px 10px;
+  background: radial-gradient(90% 70% at 50% 28%, rgba(223, 195, 140, .09), transparent 70%), rgba(20, 24, 12, .16);
+}
+.solo-arch::before { /* a second, finer line inside the first */
+  content: ""; position: absolute; inset: 9px; pointer-events: none;
+  border: 1px solid rgba(223, 195, 140, .32); border-radius: 50% 50% 4px 4px / 192px 192px 4px 4px;
+}
+.solo-pin {
+  width: 62px; height: 62px; margin: 0 auto 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gold-2); color: var(--olive-deep); box-shadow: 0 0 0 6px rgba(223, 195, 140, .16);
+}
+.solo-pin svg { width: 58%; height: 58%; }
+.solo-body { display: block; }
+.solo-body .stop-when { font-size: 15px; }
+.solo-body .stop-when time > span { display: block; margin: 6px 0 0; font-size: 17px; }
+.solo-body h2 { margin-top: 16px; font: 500 clamp(44px, 13vw, 76px)/1 var(--serif); color: var(--cream); }
+.solo-body h2::after { /* a small gold rule under the name */
+  content: ""; display: block; width: 64px; height: 1px; margin: 22px auto 0; background: rgba(223, 195, 140, .7);
+}
+.solo-body .stop-venue { margin-top: 18px; font-size: 23px; }
+.solo-body .stop-map { margin-top: 14px; }
+.solo-body > p:not([class]) { margin: 20px auto 0; max-width: 20rem; font-size: 19px; line-height: 1.55; color: var(--cream); text-wrap: balance; }
+.journey--solo .journey-foot { margin-top: 44px; }
+
 /* ---------- RSVP ---------- */
 .rsvp {
   position: relative; padding: 84px 16px 92px;

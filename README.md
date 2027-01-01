@@ -16,12 +16,13 @@ Hosted on GitHub Pages at [kishuandanshul.com](https://kishuandanshul.com).
 | `/a-h/rsvp-wedding` | `/a/rsvp-wedding` in Hindi |
 | `/k/rsvp` | The copy Kishika's family sends: Kishika first, times say "onwards", no Baraat, no travel or Chandigarh sections (`/k` opens it) |
 | `/k/rsvp-full` | Kishika's copy with the "Getting there" and "Between celebrations" sections kept |
+| `/k/rsvp-wedding` | Kishika's copy with only the wedding (Thursday 28 January, Arzoo Resorts), shown on its own in an arch instead of the road; yes/no RSVP |
 | `/invite` | The earlier one-page invitation (gold timeline style) |
 | `/rsvp-old` | Copy of the RSVP site before the December 2026 redesign |
 
 `/rsvp` is `rsvp/index.html` + `rsvp/site.css` + `rsvp/site.js`; bump the `?v=` on those two links after editing so phones load the new files. RSVPs go to the Google Sheet through `rsvp/apps-script.gs`; the "Invited by" column says which link the guest used.
 
-`a/rsvp/`, `a/rsvp-wedding/`, `a-h/rsvp/`, `a-h/rsvp-wedding/`, `k/rsvp/` and `k/rsvp-full/` are generated from `rsvp/index.html` and share its CSS, JS and pictures. After editing `rsvp/index.html`, run `python3 _tools/build_variants.py` to rebuild them. The Hindi text lives in the `HINDI` table in that script; the build stops if any English is left untranslated.
+`a/rsvp/`, `a/rsvp-wedding/`, `a-h/rsvp/`, `a-h/rsvp-wedding/`, `k/rsvp/`, `k/rsvp-full/` and `k/rsvp-wedding/` are generated from `rsvp/index.html` and share its CSS, JS and pictures. After editing `rsvp/index.html`, run `python3 _tools/build_variants.py` to rebuild them. The Hindi text lives in the `HINDI` table in that script; the build stops if any English is left untranslated.
 
 ## Editing the save-the-date
 

@@ -4,6 +4,7 @@
 /k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
 there is no Baraat (her guests join at the wedding), and no "Getting there" or
 "Between celebrations" sections. /k/rsvp-full is the same with those two sections kept.
+/k/rsvp-wedding is /k/rsvp with only the wedding, shown on its own without the road.
 /a/rsvp is the copy Anshul's family sends: Anshul and the Chauhan family first, plus
 the Bhaat on Thursday morning. /a/rsvp-wedding is Anshul's copy with only the
 wedding day, Thursday 28 January: the Baraat and the wedding.
@@ -109,24 +110,33 @@ def kishika_side(html):
     return html
 
 
-def wedding_day(html):
-    # Anshul's copy cut down to Thursday 28 January
-    html = swap(html, '<html lang="en" data-side="a">', '<html lang="en" data-side="a" data-day="20270128">', 1)
-    for event in ("Haldi", "Ring Ceremony", "Bhaat"):
-        html = resub(html, rf'[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>{event}</h3>.*?</li>\n', '', f"{event} stop", flags=re.S)
-    html = realternate(html)
+def one_day(html, side):
+    """What every wedding-day-only page shares: Thursday 28 January, and a yes/no reply."""
+    html = swap(html, f'<html lang="en" data-side="{side}">', f'<html lang="en" data-side="{side}" data-day="20270128">', 1)
     html = swap(html, "on 27 and 28 January 2027", "on 28 January 2027", 1)
     html = swap(html, 'content="27 and 28 January 2027, Chandigarh.', 'content="28 January 2027, Chandigarh.', 1)
     html = swap(html, "27 &amp; 28 January 2027, Chandigarh", "28 January 2027, Chandigarh", 1)
+    # only one celebration left to choose, so the choice goes and the reply counts for the wedding
+    return resub(html, r'[ \t]*<fieldset class="field">\s*<legend>Which celebrations\?</legend>.*?</fieldset>\n',
+                 '          <input type="checkbox" name="events" value="Wedding" checked hidden>\n', "celebrations choice", flags=re.S)
+
+
+def drop_stops(html, *events):
+    for event in events:
+        html = resub(html, rf'[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>{event}</h3>.*?</li>\n', '', f"{event} stop", flags=re.S)
+    return html
+
+
+def wedding_day(html):
+    # Anshul's copy cut down to Thursday 28 January: the Baraat, then the wedding
+    html = one_day(html, "a")
+    html = realternate(drop_stops(html, "Haldi", "Ring Ceremony", "Bhaat"))
     html = swap(html, "Two days of music, tradition and togetherness", "A day of music, tradition and togetherness", 1)
     html = swap(html, "From marigold blessings at the Haldi to the exchange of rings, the Bhaat, the Baraat and the wedding itself",
                 "From the Baraat to the wedding itself", 1)
     html = swap(html, "Five celebrations over two days, from the Haldi to the wedding.",
                 "Thursday, 28 January: the Baraat, and then the wedding.", 1)
     html = swap(html, "Add all five to your calendar", "Add both to your calendar", 1)
-    # only one celebration left to choose, so the choice goes and the reply counts for the wedding
-    html = resub(html, r'[ \t]*<fieldset class="field">\s*<legend>Which celebrations\?</legend>.*?</fieldset>\n',
-                 '          <input type="checkbox" name="events" value="Wedding" checked hidden>\n', "celebrations choice", flags=re.S)
     html = swap(html, "Rowden Coast is at Roche Harbour, and Arzoo Resorts is next door, all on Ramgarh Road.",
                 "Arzoo Resorts is next door to Roche Harbour, both on Ramgarh Road.", 1)
     html = resub(html, r'[ \t]*<li class="venue">(?:(?!</li>).)*?<h3>Rowden Coast</h3>.*?</li>\n', '', "Rowden Coast venue", flags=re.S)
@@ -135,6 +145,38 @@ def wedding_day(html):
     for gone in ("Haldi", "Ring Ceremony", "Bhaat", "Rowden", "27 January", "Wednesday"):
         if gone in html:
             raise SystemExit(f"build_variants: /a/rsvp-wedding still mentions {gone!r}. Update this script.")
+    return html
+
+
+def kishika_wedding(html):
+    """Kishika's copy with only the wedding: one event, so no road or car; the wedding fills the section."""
+    html = one_day(html, "k")
+    html = drop_stops(html, "Haldi", "Ring Ceremony")
+    html = swap(html, "Two days of music, tradition and togetherness", "An evening of music, tradition and togetherness", 1)
+    html = swap(html, "From marigold blessings at the Haldi to the exchange of rings and the wedding itself, your presence",
+                "From the varmala to the pheras, your presence", 1)
+    # the road, the car and the list give way to the wedding alone, inside a palace arch
+    m = re.search(r'<div class="stop-pin" aria-hidden="true">\s*(<svg.*?</svg>)\s*</div>.*?<article class="stop-body">(.*?)</article>',
+                  html, re.S)
+    if not m:
+        raise SystemExit("build_variants: wedding stop not found. Update this script.")
+    solo = ('    <div class="solo">\n'
+            '      <div class="solo-arch">\n'
+            f'        <div class="solo-pin" aria-hidden="true">{m[1]}</div>\n'
+            f'        <article class="stop solo-body">{m[2]}</article>\n'
+            '      </div>\n'
+            '    </div>\n')
+    html = resub(html, r'[ \t]*<div class="track" id="track">.*?</ol>\n    </div>\n', lambda _: solo, "road and stops", flags=re.S)
+    html = swap(html, '<section class="journey" id="celebrations"', '<section class="journey journey--solo" id="celebrations"', 1)
+    # the wedding's own name is the section's heading
+    html = resub(html, r'[ \t]*<div class="journey-head">.*?</div>\n\n', '', "events heading", flags=re.S)
+    html = swap(html, '<h3>The Wedding</h3>', '<h2 id="journeyTitle">The Wedding</h2>', 1)
+    html = swap(html, "Add all three to your calendar", "Add it to your calendar", 1)
+    html = resub(html, r'<symbol id="carArt".*?</symbol>\n', '', "car drawing", flags=re.S)
+    html = without_travel(html)  # as on /k/rsvp
+    for gone in ("Haldi", "Ring Ceremony", "Rowden", "27 January", "Wednesday", 'id="track"'):
+        if gone in html:
+            raise SystemExit(f"build_variants: /k/rsvp-wedding still has {gone!r}. Update this script.")
     return html
 
 
@@ -336,6 +378,7 @@ def write(folder, html):
 
 write("k/rsvp", without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp"))))
 write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "k/rsvp-full")))
+write("k/rsvp-wedding", kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding"))))
 write("a/rsvp", anshul_side(shared(SOURCE, "a", "a/rsvp")))
 write("a/rsvp-wedding", wedding_day(anshul_side(shared(SOURCE, "a", "a/rsvp-wedding"))))
 write("a-h/rsvp", hindi(anshul_side(shared(SOURCE, "a", "a-h/rsvp"))))
