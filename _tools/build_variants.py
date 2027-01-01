@@ -213,6 +213,7 @@ HINDI = {
     "Skip": "आगे बढ़ें",
     "Anshul and Kishika, back to top": "अंशुल और किशिका, ऊपर जाएँ",
     "Sections": "अनुभाग",
+    "Play music": "संगीत चलाएँ",
     "Events": "कार्यक्रम",
     "Travel": "यात्रा",
     "Painting of Anshul and Kishika on a palace balcony, framed by a checkered wall and lotus flowers":
@@ -274,7 +275,7 @@ HINDI = {
     "From Roche Harbour to Arzoo Resorts": "रोश हार्बर से आरज़ू रिसॉर्ट्स तक",
     "Anshul sets out on the ghori to meet his bride, with family, friends and the beat of the dhol beside him.":
         "परिवार, दोस्तों और ढोल की थाप के साथ अंशुल घोड़ी पर अपनी दुल्हन से मिलने निकलेंगे।",
-    "The varmala at eight, then dinner, and the pheras later in the night.": "आठ बजे वरमाला, फिर रात्रिभोज, और देर रात फेरे।",
+    "The varmala, a festive dinner, and the pheras as the night goes on.": "वरमाला, फिर भव्य रात्रिभोज, और रात ढलते-ढलते फेरे।",
     "Add all five to your calendar": "पाँचों कार्यक्रम अपने कैलेंडर में जोड़ें",
     # photos
     "A few of our favourite moments": "हमारे कुछ प्यारे पल",

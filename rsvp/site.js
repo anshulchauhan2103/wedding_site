@@ -93,6 +93,46 @@
     env.style.setProperty('--crown-y', Math.round(outer.top + (outer.spring - outer.top) * 0.5) + 'px');
   }
 
+  /* ---------------- Background music: starts with the tap that opens the envelope ---------------- */
+  const music = (() => {
+    const audio = $('#bgm'), btn = $('#music');
+    if (!audio || !btn) return { start() {} };
+    const KEY = 'ka-music';
+    let on = false, fade = 0;
+    const pref = () => { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } };
+    const keep = v => { try { sessionStorage.setItem(KEY, v); } catch (e) {} };
+    function show() {
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on);
+      btn.setAttribute('aria-label', on ? t('Pause music', 'संगीत रोकें') : t('Play music', 'संगीत चलाएँ'));
+    }
+    function ramp(to, done) { // a soft fade in and out (phones that fix the volume simply start and stop)
+      clearInterval(fade);
+      fade = setInterval(() => {
+        const v = audio.volume + (to > audio.volume ? 0.05 : -0.05);
+        if ((to > audio.volume && v >= to) || (to <= audio.volume && v <= to)) {
+          audio.volume = Math.max(0, Math.min(1, to)); clearInterval(fade); if (done) done();
+        } else audio.volume = Math.max(0, Math.min(1, v));
+      }, 70);
+    }
+    function play() {
+      audio.volume = 0;
+      const p = audio.play();
+      on = true; show();
+      if (p) p.then(() => ramp(0.5)).catch(() => { on = false; show(); });
+    }
+    function stop() { on = false; show(); ramp(0, () => audio.pause()); }
+    // the button appears only once the song file is there
+    fetch(audio.src, { method: 'HEAD' }).then(r => { if (r.ok) btn.hidden = false; }).catch(() => {});
+    btn.addEventListener('click', () => { if (on) { stop(); keep('off'); } else { play(); keep('on'); } });
+    document.addEventListener('visibilitychange', () => {
+      if (!on) return;
+      if (document.hidden) audio.pause(); else audio.play().catch(() => {});
+    });
+    show();
+    return { start() { if (pref() !== 'off') play(); } };
+  })();
+
   let opening = false;
   function finishOpen() {
     env.hidden = true;
@@ -106,6 +146,7 @@
   function openEnvelope() {
     if (opening) return;
     opening = true;
+    music.start(); // inside the guest's tap, so the phone allows the sound
     if (reduceMotion) {
       env.classList.add('is-pressed', 'is-open');
       setTimeout(finishOpen, 420);

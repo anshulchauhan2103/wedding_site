@@ -25,7 +25,7 @@
 <link rel="preload" as="image" type="image/webp" href="/rsvp/assets/seal-photo.webp">
 <link rel="preload" as="image" type="image/avif" href="/rsvp/assets/hero-portrait.avif" media="(max-width: 899px)">
 <link rel="preload" as="image" type="image/avif" href="/rsvp/assets/hero-wide.avif" media="(min-width: 900px)">
-<link rel="stylesheet" href="/rsvp/site.css?v=32">
+<link rel="stylesheet" href="/rsvp/site.css?v=33">
 <script>
   document.documentElement.classList.add('js');
   try { if (sessionStorage.getItem('ka-opened') === '1') document.documentElement.classList.add('env-seen'); } catch (e) {}
@@ -130,12 +130,18 @@
   <button class="env-skip" type="button" id="envSkip">Skip</button>
 </div>
 
+<!-- Background music: plays from the tap that opens the envelope; the note in the header turns it off -->
+<audio id="bgm" src="/rsvp/assets/music/song.m4a" loop preload="none"></audio>
+
 <!-- ============ Header ============ -->
 <header class="bar" id="bar">
   <a class="bar-mark" href="#top" aria-label="Kishika and Anshul, back to top">
     <svg viewBox="0 0 232 171" aria-hidden="true"><use href="#mono"/></svg>
   </a>
   <nav class="bar-nav" aria-label="Sections">
+    <button class="bar-music" id="music" type="button" aria-label="Play music" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="note" d="M9 17.5V6.2l10-2v11.3"/><circle class="note" cx="6.6" cy="17.6" r="2.4"/><circle class="note" cx="16.6" cy="15.6" r="2.4"/><path class="mute" d="M4 4l16 16"/></svg>
+    </button>
     <a href="#celebrations">Events</a>
     <a class="bar-rsvp" href="#rsvp">RSVP</a>
   </nav>
@@ -220,7 +226,7 @@
             <h2 id="journeyTitle">The Wedding</h2>
             <p class="stop-venue"><span class="emo" aria-hidden="true">📍</span>Arzoo Resorts</p>
             <p class="stop-map"><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Arzoo+Resorts+%26+convention+center" target="_blank" rel="noopener" aria-label="Get directions to Arzoo Resorts"><svg aria-hidden="true"><use href="#pinIcon"/></svg>Get directions</a></p>
-            <p>The varmala at eight, then dinner, and the pheras later in the night.</p>
+            <p>The varmala, a festive dinner, and the pheras as the night goes on.</p>
           </article>
       </div>
     </div>
@@ -307,6 +313,6 @@
   </div>
 </footer>
 
-<script src="/rsvp/site.js?v=32" defer></script>
+<script src="/rsvp/site.js?v=33" defer></script>
 </body>
 </html>
