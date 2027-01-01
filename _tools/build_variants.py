@@ -280,7 +280,7 @@ HINDI = {
     "Add all five to your calendar": "पाँचों कार्यक्रम अपने कैलेंडर में जोड़ें",
     # photos
     "A few of our favourite moments": "हमारे कुछ प्यारे पल",
-    "Holding hands in a clearing": "पेड़ों के बीच हाथों में हाथ डाले",
+    "Anshul holding Kishika's hands and smiling at her": "किशिका के हाथ थामे मुस्कुराते अंशुल",
     "Sitting together on the grass": "घास पर साथ बैठे हुए",
     "Anshul and Kishika sitting on a log in a pine forest": "चीड़ के जंगल में लकड़ी के लट्ठे पर बैठे अंशुल और किशिका",
     "Kishika in a purple saree, looking down with a smile": "बैंगनी साड़ी में मुस्कुराती किशिका",
