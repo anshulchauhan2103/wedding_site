@@ -14,7 +14,7 @@
   const COUPLE_EN = SIDE === 'a' ? 'Anshul and Kishika' : 'Kishika and Anshul';
   const COUPLE = t(COUPLE_EN, SIDE === 'a' ? 'अंशुल और किशिका' : 'किशिका और अंशुल');
   // the wedding-day-only pages carry data-day="20270128" on <html>
-  const INVITED_BY = ({ a: "Anshul's family", k: "Kishika's family" }[SIDE] || 'Main link') +
+  const INVITED_BY = html.dataset.invitedBy || ({ a: "Anshul's family", k: "Kishika's family" }[SIDE] || 'Main link') +
     (html.dataset.day ? ' (wedding day)' : '') + (HI ? ' (Hindi)' : '');
   const fontsReady = Promise.race([
     document.fonts ? document.fonts.ready : Promise.resolve(),
@@ -474,5 +474,23 @@
     syncAttending();
     const saved = read();
     if (saved && saved.name) showSent(saved, false);
+  }
+
+  /* ---------------- Photos: each 2x2 block of the checkerboard opens along its diagonals ---------------- */
+  const photos = $('.photos');
+  if (photos && !reduceMotion && 'IntersectionObserver' in window) {
+    photos.classList.add('ph-js');
+    // a 2x2 block uses display: contents, so watch its first square and mark the block
+    const units = $$('.ph-block, .ph-big', photos);
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.phUnit.classList.add('is-in');
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -18% 0px', threshold: 0.2 });
+    units.forEach(u => {
+      const t = u.classList.contains('ph-big') ? u : u.firstElementChild;
+      t.phUnit = u;
+      io.observe(t);
+    });
   }
 })();

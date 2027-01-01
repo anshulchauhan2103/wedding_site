@@ -343,6 +343,51 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
 .solo-body > p:not([class]) { margin: 20px auto 0; max-width: 20rem; font-size: 19px; line-height: 1.55; color: var(--cream); text-wrap: balance; }
 .journey--solo .journey-foot { margin-top: 44px; }
 
+/* ---------- Photos: a checkerboard of the pre-wedding shoot, like the tiled wall in the painting ---------- */
+.photos { position: relative; color: var(--ink); background: var(--grain-dark), radial-gradient(140% 70% at 50% 0%, #f3ebdc 0%, var(--parch) 70%); }
+.ph-inner { padding: 60px 14px 64px; text-align: center; }
+.ph-sprig { display: block; width: 120px; height: 24px; margin: 0 auto 16px; color: var(--gold-ink); }
+.photos h2 { font: 500 clamp(32px, 8.6vw, 46px)/1.1 var(--serif); color: var(--ink); text-wrap: balance; }
+
+/* the board: a thin double gold frame, tiles meet edge to edge like the painted wall */
+.ph-board { margin: 34px auto 0; max-width: 560px; padding: 5px; border: 1px solid rgba(148, 113, 58, .55); }
+.ph-board-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ph-sq, .ph-big { outline: 1px solid rgba(148, 113, 58, .5); outline-offset: -.5px; }
+.ph-sq { position: relative; margin: 0; aspect-ratio: 1; overflow: clip; display: grid; place-items: center; background: var(--parch); }
+.ph-big { grid-column: 1 / -1; position: relative; margin: 0; aspect-ratio: 1; overflow: clip; background: var(--parch); }
+.ph-sq img, .ph-big img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* solid tiles, with the faint damask of the painted wall */
+.ph-wine, .ph-olive { color: var(--gold-2); }
+.ph-wine { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='%23dfc38c' fill-opacity='.07'%3E%3Ccircle cx='17' cy='12.6' r='2.4'/%3E%3Ccircle cx='21.4' cy='17' r='2.4'/%3E%3Ccircle cx='17' cy='21.4' r='2.4'/%3E%3Ccircle cx='12.6' cy='17' r='2.4'/%3E%3Ccircle cx='0' cy='0' r='1.2'/%3E%3Ccircle cx='34' cy='0' r='1.2'/%3E%3Ccircle cx='0' cy='34' r='1.2'/%3E%3Ccircle cx='34' cy='34' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), var(--grain-light), radial-gradient(90% 90% at 50% 40%, #5a2229 0%, var(--wine) 70%, #3a1418 100%); }
+.ph-olive { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='%23dfc38c' fill-opacity='.07'%3E%3Ccircle cx='17' cy='12.6' r='2.4'/%3E%3Ccircle cx='21.4' cy='17' r='2.4'/%3E%3Ccircle cx='17' cy='21.4' r='2.4'/%3E%3Ccircle cx='12.6' cy='17' r='2.4'/%3E%3Ccircle cx='0' cy='0' r='1.2'/%3E%3Ccircle cx='34' cy='0' r='1.2'/%3E%3Ccircle cx='0' cy='34' r='1.2'/%3E%3Ccircle cx='34' cy='34' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), var(--grain-light), radial-gradient(90% 90% at 50% 40%, #4b5336 0%, var(--olive) 70%, #30351f 100%); }
+.ph-parch { background: var(--grain-dark), radial-gradient(90% 90% at 50% 40%, #f7f0e3 0%, var(--parch-2) 60%, var(--parch) 100%); color: var(--ink); }
+/* a fine inset gold line on every solid tile */
+.ph-wine::before, .ph-olive::before, .ph-parch::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgba(223, 195, 140, .4); pointer-events: none; }
+.ph-parch::before { border-color: rgba(148, 113, 58, .35); }
+
+.ph-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 12px; }
+.ph-name { font: 400 clamp(34px, 10.5vw, 54px)/1 var(--script); color: var(--gold-2); padding: 0 4px 4px; }
+.ph-olive .ph-name { color: var(--cream); }
+.ph-orn { display: flex; align-items: center; gap: 7px; color: var(--gold); }
+.ph-orn i { width: 22px; height: 1px; background: currentColor; opacity: .7; }
+.ph-orn svg { width: 12px; height: 12px; }
+.ph-label { font: 400 11px/1.3 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--ink-2); padding-left: .24em; }
+.ph-date { font: 500 clamp(22px, 6.6vw, 32px)/1 var(--serif); color: var(--wine); letter-spacing: .02em; white-space: nowrap; font-variant-numeric: lining-nums; }
+.ph-flower { width: clamp(46px, 13vw, 64px); height: auto; color: var(--gold-2); }
+.ph-amp { font: italic 400 clamp(26px, 7.4vw, 36px)/1 var(--serif); color: var(--gold-2); }
+
+/* reveal: each 2x2 block opens along its diagonals (photo, photo, then the two tiles) */
+.ph-js .ph-sq, .ph-js .ph-big { opacity: 0; transition: opacity 1.3s ease calc(var(--k, 0) * .32s); }
+.ph-js .ph-sq img, .ph-js .ph-big img { transform: scale(1.08); transition: transform 2.4s cubic-bezier(.2, .7, .2, 1) calc(var(--k, 0) * .32s); }
+.ph-js .ph-tile { transform: translateY(10px); transition: transform 1.4s ease calc(var(--k, 0) * .32s); }
+.ph-js .is-in .ph-sq, .ph-js .ph-big.is-in { opacity: 1; }
+.ph-js .is-in .ph-sq img, .ph-js .ph-big.is-in img { transform: none; }
+.ph-js .is-in .ph-tile { transform: none; }
+.ph-block { display: contents; }
+
+@media (min-width: 720px) { .ph-inner { padding: 80px 24px 84px; } .ph-board { margin-top: 44px; } }
+
 /* ---------- RSVP ---------- */
 .rsvp {
   position: relative; padding: 84px 16px 92px;

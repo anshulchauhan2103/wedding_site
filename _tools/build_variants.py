@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build Anshul's and Kishika's copies of the invitation from rsvp/index.html.
+"""Build every copy of the invitation from _tools/invite.html.
+
+/rsvp is Anshul's two-day invitation (as /a/rsvp) with the photo checkerboard; the photos are
+on /rsvp only until the couple confirms them, so every other copy leaves that section out.
 
 /k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
 there is no Baraat (her guests join at the wedding), and no "Getting there" or
@@ -11,14 +14,14 @@ wedding day, Thursday 28 January: the Baraat and the wedding.
 /a-h/rsvp and /a-h/rsvp-wedding are those two pages in Hindi.
 All of them load the CSS, JS and pictures from /rsvp, so only the HTML is copied.
 
-Edit rsvp/index.html, then run:  python3 _tools/build_variants.py
+Edit _tools/invite.html, then run:  python3 _tools/build_variants.py
 (The folder starts with "_" so GitHub Pages does not publish it.)
 """
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = (ROOT / "rsvp" / "index.html").read_text(encoding="utf-8")
+SOURCE = (ROOT / "_tools" / "invite.html").read_text(encoding="utf-8")
 
 
 def swap(text, old, new, expect=None):
@@ -81,6 +84,12 @@ def anshul_side(html):
         r'(?P<a>[ \t]*<p class="f-name"[^>]*>Anshul</p>\n[ \t]*<p class="f-par">son of .*?</p>\n)'
     )
     html = resub(html, hero, lambda m: m["a"] + m["amp"] + m["k"], "hero name blocks")
+    # the photo checkerboard (where the page has it): his name on the first tile, "A & K" on the last
+    if 'class="photos"' in html:
+        html = swap(html, '<span class="ph-name">Kishika</span>', '<span class="ph-name">@@</span>', 1)
+        html = swap(html, '<span class="ph-name">Anshul</span>', '<span class="ph-name">Kishika</span>', 1)
+        html = swap(html, '<span class="ph-name">@@</span>', '<span class="ph-name">Anshul</span>', 1)
+        html = swap(html, '<span class="ph-amp">K &amp; A</span>', '<span class="ph-amp">A &amp; K</span>', 1)
     # the Bhaat, on Thursday morning, goes just before the Baraat
     html = resub(html, r'^(?=[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>)', BHAAT, "Baraat stop",
                  flags=re.S | re.M)
@@ -188,7 +197,7 @@ def without_travel(html):
 
 
 # ---------------- Hindi (/a-h/...) ----------------
-# Each English text on the page, as written in rsvp/index.html, and its Hindi.
+# Each English text on the page, as written in _tools/invite.html, and its Hindi.
 # Whole text runs are matched exactly, so form values and class names are never touched.
 HINDI = {
     # page title, link preview and labels for screen readers
@@ -269,6 +278,15 @@ HINDI = {
         "परिवार, दोस्तों और ढोल की थाप के साथ अंशुल घोड़ी पर अपनी दुल्हन से मिलने निकलेंगे।",
     "The varmala at eight, then dinner, and the pheras later in the night.": "आठ बजे वरमाला, फिर रात्रिभोज, और देर रात फेरे।",
     "Add all five to your calendar": "पाँचों कार्यक्रम अपने कैलेंडर में जोड़ें",
+    # photos
+    "A few of our favourite moments": "हमारे कुछ प्यारे पल",
+    "Holding hands in a clearing": "पेड़ों के बीच हाथों में हाथ डाले",
+    "Sitting together on the grass": "घास पर साथ बैठे हुए",
+    "Anshul and Kishika sitting on a log in a pine forest": "चीड़ के जंगल में लकड़ी के लट्ठे पर बैठे अंशुल और किशिका",
+    "Kishika in a purple saree, looking down with a smile": "बैंगनी साड़ी में मुस्कुराती किशिका",
+    "Anshul smiling in a white kurta": "सफ़ेद कुर्ते में मुस्कुराते अंशुल",
+    "The wedding": "शुभ विवाह",
+    "A &amp; K": "अं संग कि",
     "Add both to your calendar": "दोनों कार्यक्रम अपने कैलेंडर में जोड़ें",
     # RSVP
     "Will you join us?": "क्या आप पधारेंगे?",
@@ -371,11 +389,24 @@ def hindi(html):
 def write(folder, html):
     out = ROOT / folder / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    banner = "<!-- Generated from rsvp/index.html by _tools/build_variants.py. Edit that file, not this one. -->\n"
+    banner = "<!-- Generated from _tools/invite.html by _tools/build_variants.py. Edit that file, not this one. -->\n"
     out.write_text(html.replace("<!DOCTYPE html>\n", "<!DOCTYPE html>\n" + banner, 1), encoding="utf-8")
     print("wrote", out.relative_to(ROOT))
 
 
+def without_photos(html):
+    # the photo checkerboard and the gold band before it
+    return resub(html, r'[ \t]*<div class="border-band" aria-hidden="true"></div>\n\n[ \t]*<!-- =+ Photos =+ -->.*?</section>\n\n', '',
+                 "photos section", flags=re.S)
+
+
+def main_link(html):
+    # /rsvp: guests who reply from it are told apart from /a/rsvp in the sheet
+    return swap(html, '<html lang="en" data-side="a">', '<html lang="en" data-side="a" data-invited-by="Main link (/rsvp)">', 1)
+
+
+write("rsvp", main_link(anshul_side(shared(SOURCE, "a", "rsvp"))))
+SOURCE = without_photos(SOURCE)  # not on the other copies yet
 write("k/rsvp", without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp"))))
 write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "k/rsvp-full")))
 write("k/rsvp-wedding", kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding"))))
