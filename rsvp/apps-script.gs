@@ -1,8 +1,9 @@
 /**
  * @OnlyCurrentDoc
  *
- * Receives RSVPs and blessings from kishuandanshul.com/rsvp and writes them
- * into this spreadsheet: one tab "RSVPs", one tab "Blessings".
+ * Receives RSVPs and blessings from kishuandanshul.com and writes them into
+ * this spreadsheet: RSVPs from Anshul's pages (/rsvp, /a, /a-h) in the tab
+ * "anshul", from Kishika's pages (/k) in the tab "kishika"; blessings in "Blessings".
  *
  * Lives in the sheet under Extensions → Apps Script, deployed as a web app
  * (Execute as: me, Who has access: Anyone). Its /exec URL is SHEET_URL in
@@ -47,9 +48,11 @@ function doPost(e) {
     const tab = TABS[d.type];
     if (!tab) throw new Error('unknown type');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sh = ss.getSheetByName(tab.name);
+    // RSVPs from Anshul's pages (and /rsvp) go to the "anshul" tab, Kishika's pages to "kishika"
+    const name = d.type === 'rsvp' ? ({ a: 'anshul', k: 'kishika' }[d.side] || tab.name) : tab.name;
+    let sh = ss.getSheetByName(name);
     if (!sh) {
-      sh = ss.insertSheet(tab.name);
+      sh = ss.insertSheet(name);
       sh.appendRow(tab.headers);
       sh.getRange(1, 1, 1, tab.headers.length).setFontWeight('bold');
       sh.setFrozenRows(1);

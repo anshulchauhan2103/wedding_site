@@ -448,7 +448,8 @@
         song: yes ? form.song.value.trim() : '',
         note: form.note.value.trim(),
         events: yes ? events : [],
-        invitedBy: INVITED_BY
+        invitedBy: INVITED_BY,
+        side: SIDE || 'a' // which family's tab in the sheet
       };
       btn.disabled = true;
       btn.textContent = t('Sending…', 'भेजा जा रहा है…');
@@ -481,14 +482,14 @@
   if (photos && !reduceMotion && 'IntersectionObserver' in window) {
     photos.classList.add('ph-js');
     // a 2x2 block uses display: contents, so watch its first square and mark the block
-    const units = $$('.ph-block, .ph-big', photos);
+    const units = $$('.ph-block, .ph-big, .ph-window', photos);
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       if (!e.isIntersecting) return;
       e.target.phUnit.classList.add('is-in');
       io.unobserve(e.target);
     }), { rootMargin: '0px 0px -18% 0px', threshold: 0.2 });
     units.forEach(u => {
-      const t = u.classList.contains('ph-big') ? u : u.firstElementChild;
+      const t = u.classList.contains('ph-block') ? u.firstElementChild : u;
       t.phUnit = u;
       io.observe(t);
     });

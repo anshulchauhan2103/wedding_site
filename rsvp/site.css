@@ -388,6 +388,22 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
 
 @media (min-width: 720px) { .ph-inner { padding: 80px 24px 84px; } .ph-board { margin-top: 44px; } }
 
+/* the last photo stands apart, under a small ornament, shaped like the cusped palace arch in the painting */
+.ph-divider { margin: 30px auto 24px; }
+.ph-divider .ph-sprig { margin: 0 auto; }
+.ph-window { position: relative; margin: 0 auto; max-width: 560px; aspect-ratio: 4 / 3.3; }
+.ph-window-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ph-window-line path { fill: none; stroke: var(--gold-ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ph-window-photo {
+  position: absolute; inset: 6px;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300 L0 122 A25.13 25.13 0 0 1 7.43 82.15 A25.13 25.13 0 0 1 28.74 47.67 A25.13 25.13 0 0 1 61.04 23.19 A25.13 25.13 0 0 1 100.00 12.00 A25.13 25.13 0 0 1 138.96 23.19 A25.13 25.13 0 0 1 171.26 47.67 A25.13 25.13 0 0 1 192.57 82.15 A25.13 25.13 0 0 1 200.00 122.00 L200 300 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300 L0 122 A25.13 25.13 0 0 1 7.43 82.15 A25.13 25.13 0 0 1 28.74 47.67 A25.13 25.13 0 0 1 61.04 23.19 A25.13 25.13 0 0 1 100.00 12.00 A25.13 25.13 0 0 1 138.96 23.19 A25.13 25.13 0 0 1 171.26 47.67 A25.13 25.13 0 0 1 192.57 82.15 A25.13 25.13 0 0 1 200.00 122.00 L200 300 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.ph-window-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
+.ph-js .ph-window { opacity: 0; transition: opacity 1.4s ease; }
+.ph-js .ph-window img { transform: scale(1.06); transition: transform 2.4s cubic-bezier(.2, .7, .2, 1); }
+.ph-js .ph-window.is-in { opacity: 1; }
+.ph-js .ph-window.is-in img { transform: none; }
+
 /* ---------- RSVP ---------- */
 .rsvp {
   position: relative; padding: 84px 16px 92px;

@@ -25,7 +25,7 @@
 <link rel="preload" as="image" type="image/webp" href="/rsvp/assets/seal-photo.webp">
 <link rel="preload" as="image" type="image/avif" href="/rsvp/assets/hero-portrait.avif" media="(max-width: 899px)">
 <link rel="preload" as="image" type="image/avif" href="/rsvp/assets/hero-wide.avif" media="(min-width: 900px)">
-<link rel="stylesheet" href="/rsvp/site.css?v=30">
+<link rel="stylesheet" href="/rsvp/site.css?v=32">
 <script>
   document.documentElement.classList.add('js');
   try { if (sessionStorage.getItem('ka-opened') === '1') document.documentElement.classList.add('env-seen'); } catch (e) {}
@@ -225,6 +225,32 @@
 
   <div class="border-band" aria-hidden="true"></div>
 
+  <!-- ============ Photos ============ -->
+  <section class="photos" id="photos" aria-labelledby="phTitle">
+    <div class="ph-inner">
+      <svg class="ph-sprig" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12h44M74 12h44" stroke="currentColor" stroke-width=".8"/><path d="M60 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="60" cy="12" r="1.6" fill="currentColor"/></svg>
+      <h2 id="phTitle">A few of our favourite moments</h2>
+
+      <div class="ph-board"><div class="ph-board-in">
+        <div class="ph-block">
+          <figure class="ph-sq" style="--k:0"><picture><source srcset="/rsvp/assets/photos/path.avif" type="image/avif"><img src="/rsvp/assets/photos/path.jpg" alt="Walking together down a forest path" width="720" height="720" decoding="async"></picture></figure>
+          <div class="ph-sq ph-wine" style="--k:2"><div class="ph-tile"><span class="ph-name">Anshul</span></div></div>
+          <div class="ph-sq ph-olive" style="--k:3"><div class="ph-tile"><span class="ph-name">Kishika</span></div></div>
+          <figure class="ph-sq" style="--k:1"><picture><source srcset="/rsvp/assets/photos/grass.avif" type="image/avif"><img src="/rsvp/assets/photos/grass.jpg" alt="Sitting together on the grass" width="720" height="720" decoding="async"></picture></figure>
+        </div>
+        <figure class="ph-big"><picture><source srcset="/rsvp/assets/photos/log.avif" type="image/avif"><img src="/rsvp/assets/photos/log.jpg" alt="Anshul and Kishika sitting on a log in a pine forest" width="1200" height="1200" loading="lazy" decoding="async"></picture></figure>
+      </div></div>
+
+      <div class="ph-divider" aria-hidden="true"><svg class="ph-sprig" viewBox="0 0 120 24"><path d="M2 12h44M74 12h44" stroke="currentColor" stroke-width=".8"/><path d="M60 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="60" cy="12" r="1.6" fill="currentColor"/></svg></div>
+      <figure class="ph-window">
+        <svg class="ph-window-line" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300 L0 122 A25.13 25.13 0 0 1 7.43 82.15 A25.13 25.13 0 0 1 28.74 47.67 A25.13 25.13 0 0 1 61.04 23.19 A25.13 25.13 0 0 1 100.00 12.00 A25.13 25.13 0 0 1 138.96 23.19 A25.13 25.13 0 0 1 171.26 47.67 A25.13 25.13 0 0 1 192.57 82.15 A25.13 25.13 0 0 1 200.00 122.00 L200 300 Z"/></svg>
+        <div class="ph-window-photo"><picture><source srcset="/rsvp/assets/photos/pines.avif" type="image/avif"><img src="/rsvp/assets/photos/pines.jpg" alt="Twirling together under the tall pines" width="1000" height="750" loading="lazy" decoding="async"></picture></div>
+      </figure>
+    </div>
+  </section>
+
+  <div class="border-band" aria-hidden="true"></div>
+
   <!-- ============ The journey ============ -->
   <section class="journey" id="celebrations" aria-labelledby="journeyTitle">
     <div class="journey-head">
@@ -311,41 +337,6 @@
 
     <p class="journey-foot"><button class="link-btn" type="button" data-ics>Add all five to your calendar</button></p>
   </section>
-
-  <div class="border-band" aria-hidden="true"></div>
-
-  <!-- ============ Photos ============ -->
-  <section class="photos" id="photos" aria-labelledby="phTitle">
-    <div class="ph-inner">
-      <svg class="ph-sprig" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12h44M74 12h44" stroke="currentColor" stroke-width=".8"/><path d="M60 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="60" cy="12" r="1.6" fill="currentColor"/></svg>
-      <h2 id="phTitle">A few of our favourite moments</h2>
-
-      <div class="ph-board"><div class="ph-board-in">
-        <div class="ph-block">
-          <figure class="ph-sq" style="--k:0"><picture><source srcset="/rsvp/assets/photos/hands.avif" type="image/avif"><img src="/rsvp/assets/photos/hands.jpg" alt="Anshul holding Kishika's hands and smiling at her" width="720" height="720" decoding="async"></picture></figure>
-          <div class="ph-sq ph-wine" style="--k:2"><div class="ph-tile"><span class="ph-name">Anshul</span></div></div>
-          <div class="ph-sq ph-olive" style="--k:3"><div class="ph-tile"><span class="ph-name">Kishika</span></div></div>
-          <figure class="ph-sq" style="--k:1"><picture><source srcset="/rsvp/assets/photos/grass.avif" type="image/avif"><img src="/rsvp/assets/photos/grass.jpg" alt="Sitting together on the grass" width="720" height="720" decoding="async"></picture></figure>
-        </div>
-        <figure class="ph-big"><picture><source srcset="/rsvp/assets/photos/log.avif" type="image/avif"><img src="/rsvp/assets/photos/log.jpg" alt="Anshul and Kishika sitting on a log in a pine forest" width="1200" height="1200" loading="lazy" decoding="async"></picture></figure>
-        <div class="ph-block">
-          <figure class="ph-sq" style="--k:0"><picture><source srcset="/rsvp/assets/photos/kishika.avif" type="image/avif"><img src="/rsvp/assets/photos/kishika.jpg" alt="Kishika in a purple saree, looking down with a smile" width="720" height="720" loading="lazy" decoding="async"></picture></figure>
-          <div class="ph-sq ph-parch" style="--k:2"><div class="ph-tile">
-            <span class="ph-label">The wedding</span>
-            <span class="ph-date">28 · 01 · 2027</span>
-            <span class="ph-orn" aria-hidden="true"><i></i><svg viewBox="0 0 18 18"><g fill="currentColor"><circle cx="9" cy="4.6" r="2.2"/><circle cx="13.4" cy="9" r="2.2"/><circle cx="9" cy="13.4" r="2.2"/><circle cx="4.6" cy="9" r="2.2"/></g></svg><i></i></span>
-          </div></div>
-          <div class="ph-sq ph-wine" style="--k:3"><div class="ph-tile" aria-hidden="true">
-            <svg class="ph-flower" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="32" cy="32" r="4.2"/><circle cx="32" cy="19" r="8"/><circle cx="45" cy="32" r="8"/><circle cx="32" cy="45" r="8"/><circle cx="19" cy="32" r="8"/><path d="M32 2v6M32 56v6M2 32h6M56 32h6" stroke-linecap="round"/><path d="M41.2 22.8l5-5M22.8 41.2l-5 5M41.2 41.2l5 5M22.8 22.8l-5-5" stroke-width=".8"/></g><circle cx="32" cy="32" r="1.6" fill="currentColor"/></svg>
-            <span class="ph-amp">A &amp; K</span>
-          </div></div>
-          <figure class="ph-sq" style="--k:1"><picture><source srcset="/rsvp/assets/photos/anshul.avif" type="image/avif"><img src="/rsvp/assets/photos/anshul.jpg" alt="Anshul smiling in a white kurta" width="720" height="720" loading="lazy" decoding="async"></picture></figure>
-        </div>
-      </div></div>
-    </div>
-  </section>
-
-  <div class="border-band" aria-hidden="true"></div>
 
   <!-- ============ RSVP ============ -->
   <section class="rsvp" id="rsvp" aria-labelledby="rsvpTitle">
@@ -508,6 +499,6 @@
   </div>
 </footer>
 
-<script src="/rsvp/site.js?v=30" defer></script>
+<script src="/rsvp/site.js?v=32" defer></script>
 </body>
 </html>

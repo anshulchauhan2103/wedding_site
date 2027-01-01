@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Build every copy of the invitation from _tools/invite.html.
 
-/rsvp is Anshul's two-day invitation (as /a/rsvp) with the photo checkerboard; the photos are
-on /rsvp only until the couple confirms them, so every other copy leaves that section out.
+/rsvp is Anshul's two-day invitation, the same as /a/rsvp. Every copy has the photo section.
 
 /k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
 there is no Baraat (her guests join at the wedding), and no "Getting there" or
@@ -84,12 +83,11 @@ def anshul_side(html):
         r'(?P<a>[ \t]*<p class="f-name"[^>]*>Anshul</p>\n[ \t]*<p class="f-par">son of .*?</p>\n)'
     )
     html = resub(html, hero, lambda m: m["a"] + m["amp"] + m["k"], "hero name blocks")
-    # the photo checkerboard (where the page has it): his name on the first tile, "A & K" on the last
+    # the photo checkerboard (where the page has it): his name on the first tile
     if 'class="photos"' in html:
         html = swap(html, '<span class="ph-name">Kishika</span>', '<span class="ph-name">@@</span>', 1)
         html = swap(html, '<span class="ph-name">Anshul</span>', '<span class="ph-name">Kishika</span>', 1)
         html = swap(html, '<span class="ph-name">@@</span>', '<span class="ph-name">Anshul</span>', 1)
-        html = swap(html, '<span class="ph-amp">K &amp; A</span>', '<span class="ph-amp">A &amp; K</span>', 1)
     # the Bhaat, on Thursday morning, goes just before the Baraat
     html = resub(html, r'^(?=[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>)', BHAAT, "Baraat stop",
                  flags=re.S | re.M)
@@ -280,13 +278,10 @@ HINDI = {
     "Add all five to your calendar": "पाँचों कार्यक्रम अपने कैलेंडर में जोड़ें",
     # photos
     "A few of our favourite moments": "हमारे कुछ प्यारे पल",
-    "Anshul holding Kishika's hands and smiling at her": "किशिका के हाथ थामे मुस्कुराते अंशुल",
+    "Walking together down a forest path": "जंगल की पगडंडी पर साथ चलते हुए",
+    "Twirling together under the tall pines": "ऊँचे चीड़ों के नीचे साथ झूमते हुए",
     "Sitting together on the grass": "घास पर साथ बैठे हुए",
     "Anshul and Kishika sitting on a log in a pine forest": "चीड़ के जंगल में लकड़ी के लट्ठे पर बैठे अंशुल और किशिका",
-    "Kishika in a purple saree, looking down with a smile": "बैंगनी साड़ी में मुस्कुराती किशिका",
-    "Anshul smiling in a white kurta": "सफ़ेद कुर्ते में मुस्कुराते अंशुल",
-    "The wedding": "शुभ विवाह",
-    "A &amp; K": "अं संग कि",
     "Add both to your calendar": "दोनों कार्यक्रम अपने कैलेंडर में जोड़ें",
     # RSVP
     "Will you join us?": "क्या आप पधारेंगे?",
@@ -394,19 +389,12 @@ def write(folder, html):
     print("wrote", out.relative_to(ROOT))
 
 
-def without_photos(html):
-    # the photo checkerboard and the gold band before it
-    return resub(html, r'[ \t]*<div class="border-band" aria-hidden="true"></div>\n\n[ \t]*<!-- =+ Photos =+ -->.*?</section>\n\n', '',
-                 "photos section", flags=re.S)
-
-
 def main_link(html):
     # /rsvp: guests who reply from it are told apart from /a/rsvp in the sheet
     return swap(html, '<html lang="en" data-side="a">', '<html lang="en" data-side="a" data-invited-by="Main link (/rsvp)">', 1)
 
 
 write("rsvp", main_link(anshul_side(shared(SOURCE, "a", "rsvp"))))
-SOURCE = without_photos(SOURCE)  # not on the other copies yet
 write("k/rsvp", without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp"))))
 write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "k/rsvp-full")))
 write("k/rsvp-wedding", kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding"))))
