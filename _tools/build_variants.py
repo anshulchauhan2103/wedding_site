@@ -211,8 +211,9 @@ def kishika_wedding(html):
 
 
 def from_her_parents(html):
-    # /k/rsvp and /k/rsvp-wedding are signed by Kishika's parents
-    return swap(html, "With love,<br>the Goyal and Chauhan families", "With love,<br>Vibha and Jatinder Goyal", 2)
+    # Kishika's pages are signed by her parents, her uncle and aunt, and her brothers
+    return swap(html, "With love,<br>the Goyal and Chauhan families",
+                "With love,<br>Vibha and Jatinder Goyal<br>Rashmi and Gautam Goel<br>Dikshant, Tanav and Ashmit", 2)
 
 
 def without_travel(html):
@@ -429,7 +430,7 @@ def main_link(html):
 
 write("rsvp", main_link(anshul_side(shared(SOURCE, "a", "rsvp"), bhaat=False)))
 write("k/rsvp", from_her_parents(without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp")))))
-write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "k/rsvp-full")))
+write("k/rsvp-full", from_her_parents(kishika_side(shared(SOURCE, "k", "k/rsvp-full"))))
 write("k/rsvp-wedding", from_her_parents(kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding")))))
 write("a/rsvp", anshul_side(shared(SOURCE, "a", "a/rsvp")))
 write("a/rsvp-wedding", wedding_day(anshul_side(shared(SOURCE, "a", "a/rsvp-wedding"))))
