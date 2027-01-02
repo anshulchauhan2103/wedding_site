@@ -72,11 +72,25 @@ BHAAT = """\
 """
 
 
+CONTACTS = (
+    '    <div class="foot-contact">\n'
+    '      <p class="foot-contact-title">For any questions</p>\n'
+    '      <ul>\n'
+    '        <li><span>Rajendra Kumar Chauhan</span><a href="tel:+919416467240">+91 94164 67240</a></li>\n'
+    '        <li><span>Geeta Chauhan</span><a href="tel:+919466051569">+91 94660 51569</a></li>\n'
+    '      </ul>\n'
+    '    </div>\n'
+)
+
+
 def anshul_side(html, bhaat=True):
     """Anshul first, signed by his parents; with the Bhaat on Thursday morning unless bhaat=False."""
     html = swap(html, "Kishika and Anshul", "Anshul and Kishika")
     html = swap(html, "Kishika &amp; Anshul", "Anshul &amp; Kishika")
     html = swap(html, "With love, the Goyal and Chauhan families", "With love,<br>Geeta and Rajendra Kumar Chauhan", 2)
+    # his parents' numbers in the footer, under the sign-off (tap to call)
+    html = swap(html, '    <button class="link-btn" type="button" id="replayEnv">',
+                CONTACTS + '    <button class="link-btn" type="button" id="replayEnv">', 1)
     # the two name blocks in the hero: Kishika's (name + parents), then Anshul's
     hero = (
         r'(?P<k>[ \t]*<p class="f-name"[^>]*>Kishika</p>\n[ \t]*<p class="f-par">daughter of .*?</p>\n)'
@@ -253,6 +267,9 @@ HINDI = {
     "We are overjoyed to invite our dearest family and friends to Chandigarh this January as Anshul and Kishika begin their life together. From the Baraat to the wedding itself, your presence is the greatest gift we could ask for.":
         "इस जनवरी, जब अंशुल और किशिका अपने जीवन की नई शुरुआत कर रहे हैं, हम अपने प्रिय परिवारजनों और मित्रों को हर्षपूर्वक चंडीगढ़ आमंत्रित करते हैं। बारात से लेकर विवाह तक, आपकी उपस्थिति ही हमारे लिए सबसे बड़ा उपहार है।",
     "With love,": "सप्रेम,",
+    "For any questions": "किसी भी जानकारी के लिए",
+    "Rajendra Kumar Chauhan": "राजेंद्र कुमार चौहान",
+    "Geeta Chauhan": "गीता चौहान",
     "Geeta and Rajendra Kumar Chauhan": "गीता एवं राजेंद्र कुमार चौहान",
     # the celebrations
     "The celebrations": "समारोह",
