@@ -106,7 +106,7 @@ def kishika_side(html):
     # her grandparents just under her name, above her parents
     html = swap(html, '<p class="f-name" aria-hidden="true">Kishika</p>\n',
                 '<p class="f-name" aria-hidden="true">Kishika</p>\n'
-                '      <p class="f-par f-par--gp">granddaughter of <span>Late&nbsp;Er.&nbsp;Lajpat&nbsp;Rai&nbsp;Goyal</span> &amp; <span>Mrs.&nbsp;Veena&nbsp;Goyal</span></p>\n', 1)
+                '      <p class="f-par f-par--gp">granddaughter of <span>Mrs.&nbsp;Veena&nbsp;Goyal</span> &amp; <span>Late&nbsp;Er.&nbsp;Lajpat&nbsp;Rai&nbsp;Goyal</span></p>\n', 1)
     # "11:00 am" -> "11:00 am onwards" on every event time
     html = resub(html, r'(</span>\d{1,2}:\d\d [ap]m)(</span></time>)', r'\1 onwards\2', "event times", expect=4)
     # drop the Baraat stop, then re-alternate the remaining stops left/right
@@ -119,6 +119,8 @@ def kishika_side(html):
                 "<b>The Wedding</b><small>Thursday evening, Arzoo Resorts</small>", 1)
     html = swap(html, "Ring Ceremony, Wednesday evening<br>The Baraat sets off from here on Thursday",
                 "Ring Ceremony, Wednesday evening", 1)
+    # the sign-off in the invitation and the footer breaks after "With love,"
+    html = resub(html, r'(<p class="(?:blurb-sign|foot-love)">With love,) ', r'\1<br>', "sign-offs", expect=2)
     if "Baraat" in html:
         raise SystemExit("build_variants: /k still mentions the Baraat somewhere. Update this script.")
     return html
@@ -196,7 +198,7 @@ def kishika_wedding(html):
 
 def from_her_parents(html):
     # /k/rsvp and /k/rsvp-wedding are signed by Kishika's parents
-    return swap(html, "With love, the Goyal and Chauhan families", "With love, Vibha and Jatinder Goyal", 2)
+    return swap(html, "With love,<br>the Goyal and Chauhan families", "With love,<br>Vibha and Jatinder Goyal", 2)
 
 
 def without_travel(html):
