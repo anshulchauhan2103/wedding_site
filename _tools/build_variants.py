@@ -100,6 +100,10 @@ def anshul_side(html):
 
 
 def kishika_side(html):
+    # her grandparents under her parents
+    html = swap(html, '<p class="f-par">daughter of <span>Mrs.&nbsp;Vibha</span> &amp; <span>Mr.&nbsp;Jatinder&nbsp;Goyal</span></p>\n',
+                '<p class="f-par">daughter of <span>Mrs.&nbsp;Vibha</span> &amp; <span>Mr.&nbsp;Jatinder&nbsp;Goyal</span></p>\n'
+                '      <p class="f-par f-par--gp">granddaughter of <span>Late&nbsp;Er.&nbsp;Lajpat&nbsp;Rai&nbsp;Goyal</span> &amp; <span>Mrs.&nbsp;Veena&nbsp;Goyal</span></p>\n', 1)
     # "11:00 am" -> "11:00 am onwards" on every event time
     html = resub(html, r'(</span>\d{1,2}:\d\d [ap]m)(</span></time>)', r'\1 onwards\2', "event times", expect=4)
     # drop the Baraat stop, then re-alternate the remaining stops left/right
@@ -185,6 +189,11 @@ def kishika_wedding(html):
         if gone in html:
             raise SystemExit(f"build_variants: /k/rsvp-wedding still has {gone!r}. Update this script.")
     return html
+
+
+def from_her_parents(html):
+    # /k/rsvp and /k/rsvp-wedding are signed by Kishika's parents
+    return swap(html, "With love, the Goyal and Chauhan families", "With love, Vibha and Jatinder Goyal", 2)
 
 
 def without_travel(html):
@@ -396,9 +405,9 @@ def main_link(html):
 
 
 write("rsvp", main_link(anshul_side(shared(SOURCE, "a", "rsvp"))))
-write("k/rsvp", without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp"))))
+write("k/rsvp", from_her_parents(without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp")))))
 write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "k/rsvp-full")))
-write("k/rsvp-wedding", kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding"))))
+write("k/rsvp-wedding", from_her_parents(kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding")))))
 write("a/rsvp", anshul_side(shared(SOURCE, "a", "a/rsvp")))
 write("a/rsvp-wedding", wedding_day(anshul_side(shared(SOURCE, "a", "a/rsvp-wedding"))))
 write("a-h/rsvp", hindi(anshul_side(shared(SOURCE, "a", "a-h/rsvp"))))
