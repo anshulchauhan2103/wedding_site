@@ -431,7 +431,9 @@ def main_link(html):
 
 def from_us(html):
     # /rsvp is Anshul's own link: signed by the couple, not his parents
-    return swap(html, "With love,<br>Geeta and Rajendra Kumar Chauhan", "With love,<br>Anshul and Kishika", 2)
+    html = swap(html, "With love,<br>Geeta and Rajendra Kumar Chauhan", "With love,<br>Anshul and Kishika", 2)
+    # the footer already shows our names above the date, so no sign-off there
+    return swap(html, '    <p class="foot-love">With love,<br>Anshul and Kishika</p>\n', "", 1)
 
 
 write("rsvp", from_us(main_link(anshul_side(shared(SOURCE, "a", "rsvp"), bhaat=False, contacts=False))))
