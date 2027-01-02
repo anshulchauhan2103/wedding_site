@@ -83,14 +83,15 @@ CONTACTS = (
 )
 
 
-def anshul_side(html, bhaat=True):
+def anshul_side(html, bhaat=True, contacts=True):
     """Anshul first, signed by his parents; with the Bhaat on Thursday morning unless bhaat=False."""
     html = swap(html, "Kishika and Anshul", "Anshul and Kishika")
     html = swap(html, "Kishika &amp; Anshul", "Anshul &amp; Kishika")
     html = swap(html, "With love, the Goyal and Chauhan families", "With love,<br>Geeta and Rajendra Kumar Chauhan", 2)
     # his parents' numbers in the footer, under the sign-off (tap to call)
-    html = swap(html, '    <button class="link-btn" type="button" id="replayEnv">',
-                CONTACTS + '    <button class="link-btn" type="button" id="replayEnv">', 1)
+    if contacts:
+        html = swap(html, '    <button class="link-btn" type="button" id="replayEnv">',
+                    CONTACTS + '    <button class="link-btn" type="button" id="replayEnv">', 1)
     # the two name blocks in the hero: Kishika's (name + parents), then Anshul's
     hero = (
         r'(?P<k>[ \t]*<p class="f-name"[^>]*>Kishika</p>\n[ \t]*<p class="f-par">daughter of .*?</p>\n)'
@@ -428,7 +429,12 @@ def main_link(html):
     return swap(html, '<html lang="en" data-side="a">', '<html lang="en" data-side="a" data-invited-by="Main link (/rsvp)">', 1)
 
 
-write("rsvp", main_link(anshul_side(shared(SOURCE, "a", "rsvp"), bhaat=False)))
+def from_us(html):
+    # /rsvp is Anshul's own link: signed by the couple, not his parents
+    return swap(html, "With love,<br>Geeta and Rajendra Kumar Chauhan", "With love,<br>Anshul and Kishika", 2)
+
+
+write("rsvp", from_us(main_link(anshul_side(shared(SOURCE, "a", "rsvp"), bhaat=False, contacts=False))))
 write("k/rsvp", from_her_parents(without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp")))))
 write("k/rsvp-full", from_her_parents(kishika_side(shared(SOURCE, "k", "k/rsvp-full"))))
 write("k/rsvp-wedding", from_her_parents(kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding")))))
