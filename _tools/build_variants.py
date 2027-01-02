@@ -76,7 +76,7 @@ def anshul_side(html, bhaat=True):
     """Anshul first, signed by his parents; with the Bhaat on Thursday morning unless bhaat=False."""
     html = swap(html, "Kishika and Anshul", "Anshul and Kishika")
     html = swap(html, "Kishika &amp; Anshul", "Anshul &amp; Kishika")
-    html = swap(html, "With love, the Goyal and Chauhan families", "With love, Geeta and Rajendra Kumar Chauhan", 2)
+    html = swap(html, "With love, the Goyal and Chauhan families", "With love,<br>Geeta and Rajendra Kumar Chauhan", 2)
     # the two name blocks in the hero: Kishika's (name + parents), then Anshul's
     hero = (
         r'(?P<k>[ \t]*<p class="f-name"[^>]*>Kishika</p>\n[ \t]*<p class="f-par">daughter of .*?</p>\n)'
@@ -252,7 +252,8 @@ HINDI = {
         "इस जनवरी, जब अंशुल और किशिका अपने जीवन की नई शुरुआत कर रहे हैं, हम अपने प्रिय परिवारजनों और मित्रों को हर्षपूर्वक चंडीगढ़ आमंत्रित करते हैं। हल्दी के आशीर्वाद से लेकर अंगूठी की रस्म, भात, बारात और विवाह तक, आपकी उपस्थिति ही हमारे लिए सबसे बड़ा उपहार है।",
     "We are overjoyed to invite our dearest family and friends to Chandigarh this January as Anshul and Kishika begin their life together. From the Baraat to the wedding itself, your presence is the greatest gift we could ask for.":
         "इस जनवरी, जब अंशुल और किशिका अपने जीवन की नई शुरुआत कर रहे हैं, हम अपने प्रिय परिवारजनों और मित्रों को हर्षपूर्वक चंडीगढ़ आमंत्रित करते हैं। बारात से लेकर विवाह तक, आपकी उपस्थिति ही हमारे लिए सबसे बड़ा उपहार है।",
-    "With love, Geeta and Rajendra Kumar Chauhan": "सप्रेम, गीता एवं राजेंद्र कुमार चौहान",
+    "With love,": "सप्रेम,",
+    "Geeta and Rajendra Kumar Chauhan": "गीता एवं राजेंद्र कुमार चौहान",
     # the celebrations
     "The celebrations": "समारोह",
     "Five celebrations over two days, from the Haldi to the wedding.": "दो दिनों में पाँच समारोह, हल्दी से विवाह तक।",
