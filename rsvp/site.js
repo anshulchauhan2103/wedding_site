@@ -86,12 +86,28 @@
       svg.querySelector('.env-fill').setAttribute('d', fill);
       svg.querySelector('.env-line').setAttribute('d', lines);
     });
-    env.style.setProperty('--crown-y', Math.round(outer.top + (outer.spring - outer.top) * 0.5) + 'px');
-    const seal = Math.round(Math.min(Math.max(W * 0.36, 132), 190));
-    // the seal sits below the Ganesha, शुभ विवाह and the shloka, even on short screens
+    const crownY = Math.round(outer.top + (outer.spring - outer.top) * 0.5);
+    env.style.setProperty('--crown-y', crownY + 'px');
+    let seal = Math.round(Math.min(Math.max(W * 0.36, 132), 190));
+    // the seal sits below the Ganesha, शुभ विवाह and the shloka, and it and "Tap the seal to open"
+    // stay on screen even when the phone is turned sideways: on a short screen the seal shrinks
+    // (never below a comfortable 84px) and, if it must, the words move up
     const vivah = $('.env-vivah', env);
-    const textEnd = vivah ? vivah.getBoundingClientRect().bottom - env.getBoundingClientRect().top : 0;
-    const sealY = Math.round(Math.max(H * 0.545, outer.spring + seal, textEnd + seal / 2 + 6));
+    const room = H - 14 - 46; // the seal's lowest edge, leaving space for the hint below it
+    let textEnd = 0;
+    if (vivah) {
+      const th = vivah.offsetHeight;
+      let top = crownY - 80;
+      if (top + th + 6 + seal > room) {
+        seal = Math.max(84, Math.min(seal, room - (top + th + 6)));
+        if (top + th + 6 + seal > room) top = Math.max(10, room - seal - 6 - th);
+        env.style.setProperty('--vivah-top', Math.round(top) + 'px');
+      } else {
+        env.style.removeProperty('--vivah-top');
+      }
+      textEnd = top + th;
+    }
+    const sealY = Math.round(Math.min(Math.max(H * 0.545, outer.spring + seal, textEnd + seal / 2 + 6), room - seal / 2));
     env.style.setProperty('--seal', seal + 'px');
     env.style.setProperty('--seal-y', sealY + 'px');
   }
@@ -170,8 +186,18 @@
     }, 620);
     setTimeout(finishOpen, 620 + 1650);
   }
+  // Skip (and Esc) close the envelope at once: no doors, no seal flight, no music
+  function skipEnvelope() {
+    if (opening) return;
+    opening = true;
+    html.classList.add('env-skipped'); // the painting doesn't settle either
+    finishOpen();
+    const mark = $('.bar-mark');
+    if (mark) mark.focus({ preventScroll: true });
+  }
   function showEnvelope() {
     opening = false;
+    html.classList.remove('env-skipped');
     window.scrollTo({ top: 0, behavior: 'instant' });
     html.classList.remove('env-seen');
     env.hidden = false;
@@ -192,9 +218,9 @@
       env.hidden = true;
     }
     $('#envSeal').addEventListener('click', openEnvelope);
-    $('#envSkip').addEventListener('click', openEnvelope);
+    $('#envSkip').addEventListener('click', skipEnvelope);
     document.addEventListener('keydown', e => {
-      if (!env.hidden && e.key === 'Escape') openEnvelope();
+      if (!env.hidden && e.key === 'Escape') skipEnvelope();
     });
     addEventListener('resize', layoutEnvelope);
     $('#replayEnv').addEventListener('click', showEnvelope);
@@ -456,8 +482,44 @@
       $('#sentIcs').hidden = !yes;
       form.hidden = true;
       sent.hidden = false;
-      sent.classList.toggle('is-new', !!isNew);
-      if (isNew) sent.focus({ preventScroll: true });
+      sent.classList.remove('is-new');
+      if (isNew) {
+        sent.focus({ preventScroll: true });
+        revealSent();
+      }
+    }
+
+    // After a send the form folds away and the thank-you can end up above the screen. Scroll it to
+    // just under the sticky header, then play the wax-seal stamp so the guest sees it land.
+    // (A reply restored from an earlier visit is shown where it is, without scrolling.)
+    function revealSent() {
+      const stamp = () => {
+        sent.classList.remove('is-waiting');
+        void sent.offsetWidth; // restart the animation
+        sent.classList.add('is-new');
+      };
+      const bar = $('#bar');
+      const barH = bar ? bar.getBoundingClientRect().bottom : 0;
+      const r = sent.getBoundingClientRect();
+      const inView = r.top >= barH + 4 && r.top + Math.min(r.height, 240) <= innerHeight;
+      if (inView) { stamp(); return; }
+      sent.classList.add('is-waiting');
+      const top = Math.max(0, scrollY + r.top - barH - 18);
+      if (reduceMotion) { scrollTo(0, top); stamp(); return; }
+      // stamp once the page has arrived (folding the form can fire an early scrollend, so check where we are)
+      const goal = Math.min(top, document.documentElement.scrollHeight - innerHeight);
+      let done = false;
+      const finish = force => {
+        if (done || (force !== true && Math.abs(scrollY - goal) > 3)) return;
+        done = true;
+        removeEventListener('scroll', finish);
+        removeEventListener('scrollend', finish);
+        stamp();
+      };
+      addEventListener('scroll', finish, { passive: true });
+      addEventListener('scrollend', finish);
+      setTimeout(() => finish(true), 1600); // in case the page can't get all the way there
+      scrollTo({ top, behavior: 'smooth' });
     }
 
     $('#editRsvp').addEventListener('click', () => {

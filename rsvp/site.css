@@ -144,7 +144,7 @@ html.env-seen .env { display: none; }
 .env-copy { position: absolute; inset: 0; z-index: 4; pointer-events: none; text-align: center; opacity: 0; transition: opacity 1s ease .15s; }
 .env.is-ready .env-copy { opacity: 1; }
 .env.is-pressed .env-copy { opacity: 0; transition: opacity .28s ease; }
-.env-vivah { position: absolute; left: 0; right: 0; top: calc(var(--crown-y, 18%) - 80px); display: flex; flex-direction: column; align-items: center; padding: 0 10%; }
+.env-vivah { position: absolute; left: 0; right: 0; top: var(--vivah-top, calc(var(--crown-y, 18%) - 80px)); display: flex; flex-direction: column; align-items: center; padding: 0 10%; }
 .orn { display: flex; align-items: center; gap: 10px; color: var(--gold-2); }
 .orn i { width: 46px; height: 1px; background: currentColor; opacity: .75; }
 .orn svg { width: 18px; height: 18px; }
@@ -168,18 +168,36 @@ html.env-seen .env { display: none; }
 .env.is-pressed .env-seal { outline: none; }
 .env-seal:focus-visible { outline: 1px solid rgba(223, 195, 140, .7); outline-offset: 10px; }
 .env-skip {
-  position: absolute; z-index: 6; top: max(16px, env(safe-area-inset-top)); right: 16px;
-  background: none; border: 0; padding: 10px 12px; cursor: pointer;
-  font: 400 13px/1 var(--sans); letter-spacing: .14em; color: rgba(239, 230, 212, .6);
-  opacity: 0; transition: opacity .8s ease 1.2s, color .2s;
+  position: absolute; z-index: 6; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 18px;
+  background: rgba(20, 5, 8, .55); border: 1px solid rgba(223, 195, 140, .65); border-radius: 999px; cursor: pointer;
+  font: 500 14px/1 var(--sans); letter-spacing: .12em; color: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0; transition: opacity .5s ease .4s, background-color .2s, border-color .2s;
 }
 .env.is-ready .env-skip { opacity: 1; }
 .env.is-pressed .env-skip { opacity: 0; transition: opacity .2s; }
-.env-skip:hover { color: var(--cream); }
+.env-skip:hover { background: rgba(223, 195, 140, .16); border-color: var(--gold-2); }
+.env-skip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+/* short screens (a phone held sideways): a more compact Shubh Vivah so the seal fits below it */
+@media (max-height: 560px) {
+  .env-ganesh { width: 46px; }
+  .vivah-word { margin-top: 4px; font-size: clamp(30px, 8vh, 44px); }
+  .vivah-swash { width: 120px; height: 20px; margin-top: -4px; }
+  .shloka { margin: 4px 0 6px; font-size: clamp(12px, 3.2vh, 14px); line-height: 1.55; }
+  .env-hint { font-size: 17px; }
+}
+@media (max-height: 380px) {
+  .env-ganesh { width: 34px; }
+  .env-vivah .orn { display: none; }
+  .vivah-word { font-size: 28px; }
+  .shloka { font-size: 12px; line-height: 1.45; }
+}
 
 /* the painting settles as the doors part */
 html.js .hero-art img { transition: transform 2.6s cubic-bezier(.2, .7, .2, 1); }
 html.js.env-on .hero-art img { transform: scale(1.07); }
+html.env-skipped .hero-art img { transition: none; }
 
 /* ---------- Header ---------- */
 .bar {
@@ -211,6 +229,17 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
 .bar-music:not(.is-on) .note { opacity: .7; }
 .bar-music[hidden] { display: none; }
 .bar-nav .bar-rsvp:hover { background: var(--gold); border-color: var(--gold); color: var(--wine-deep); }
+.bar-nav a:not(.bar-rsvp) { display: inline-flex; align-items: center; min-height: 44px; }
+/* the narrowest phones (320px): everything in the header still fits on one line */
+@media (max-width: 379px) {
+  .bar { padding: 0 max(10px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); }
+  .bar-mark { padding: 6px 4px; margin-left: -4px; }
+  .bar-mark svg { width: 40px; height: 30px; }
+  .bar-nav { gap: 0; }
+  .bar-nav a, html[lang="hi"] .bar-nav a { padding-left: 7px; padding-right: 7px; font-size: 14px; letter-spacing: .03em; }
+  .bar-nav .bar-rsvp { margin-left: 4px; padding-left: 11px; padding-right: 11px; }
+  .bar-music { width: 36px; height: 36px; margin-right: 2px; }
+}
 
 /* ---------- Hero ---------- */
 .hero { background: var(--wine); position: relative; }
@@ -473,6 +502,7 @@ html.js.env-on .hero-art img { transform: scale(1.07); }
 .sent[hidden] { display: none; }
 .sent-mark { width: 104px; height: 104px; margin: 0 auto 14px; overflow: visible; }
 .sent.is-new .sent-mark { animation: stamp .7s cubic-bezier(.2, .9, .3, 1.15) both; }
+.sent.is-waiting .sent-mark { opacity: 0; } /* until it has scrolled into view */
 @keyframes stamp { from { opacity: 0; transform: scale(1.35) rotate(-14deg); } to { opacity: 1; transform: none; } }
 .sent h3 { font: 500 34px/1.1 var(--serif); color: var(--ink); }
 .sent > p { margin-top: 10px; font-size: 20px; line-height: 1.5; color: var(--ink); }
