@@ -9,7 +9,7 @@ Hosted on GitHub Pages at [kishuandanshul.com](https://kishuandanshul.com).
 | Path | What it is |
 |---|---|
 | `/` | Save-the-date, links guests on to the invitation |
-| `/rsvp` | Anshul's two-day invitation, the same as `/a/rsvp` |
+| `/rsvp` | Anshul's two-day invitation, as `/a/rsvp` but without the Bhaat |
 | `/a/rsvp` | The copy Anshul's family sends: Anshul and the Chauhan family first, plus the Bhaat on Thursday at 11 am (`/a` opens it) |
 | `/a/rsvp-wedding` | Anshul's copy with only the wedding day, Thursday 28 January: Baraat and Wedding (no Bhaat) |
 | `/a-h/rsvp` | `/a/rsvp` in Hindi (`/a-h` opens it) |

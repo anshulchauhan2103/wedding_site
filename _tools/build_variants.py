@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build every copy of the invitation from _tools/invite.html.
 
-/rsvp is Anshul's two-day invitation, the same as /a/rsvp. Every copy has the photo section.
+/rsvp is Anshul's two-day invitation, as /a/rsvp but without the Bhaat. Every copy has the photo section.
 
 /k/rsvp is the copy Kishika's family sends: Kishika first, times say "onwards",
 there is no Baraat (her guests join at the wedding), and no "Getting there" or
@@ -72,10 +72,11 @@ BHAAT = """\
 """
 
 
-def anshul_side(html):
+def anshul_side(html, bhaat=True):
+    """Anshul first, signed by his parents; with the Bhaat on Thursday morning unless bhaat=False."""
     html = swap(html, "Kishika and Anshul", "Anshul and Kishika")
     html = swap(html, "Kishika &amp; Anshul", "Anshul &amp; Kishika")
-    html = swap(html, "the Goyal and Chauhan families", "the Chauhan and Goyal families")
+    html = swap(html, "With love, the Goyal and Chauhan families", "With love, Geeta and Rajendra Kumar Chauhan", 2)
     # the two name blocks in the hero: Kishika's (name + parents), then Anshul's
     hero = (
         r'(?P<k>[ \t]*<p class="f-name"[^>]*>Kishika</p>\n[ \t]*<p class="f-par">daughter of .*?</p>\n)'
@@ -88,6 +89,8 @@ def anshul_side(html):
         html = swap(html, '<span class="ph-name">Kishika</span>', '<span class="ph-name">@@</span>', 1)
         html = swap(html, '<span class="ph-name">Anshul</span>', '<span class="ph-name">Kishika</span>', 1)
         html = swap(html, '<span class="ph-name">@@</span>', '<span class="ph-name">Anshul</span>', 1)
+    if not bhaat:
+        return html
     # the Bhaat, on Thursday morning, goes just before the Baraat
     html = resub(html, r'^(?=[ \t]*<li class="stop"[^>]*>(?:(?!</li>).)*?<h3>Baraat</h3>)', BHAAT, "Baraat stop",
                  flags=re.S | re.M)
@@ -247,7 +250,7 @@ HINDI = {
         "इस जनवरी, जब अंशुल और किशिका अपने जीवन की नई शुरुआत कर रहे हैं, हम अपने प्रिय परिवारजनों और मित्रों को हर्षपूर्वक चंडीगढ़ आमंत्रित करते हैं। हल्दी के आशीर्वाद से लेकर अंगूठी की रस्म, भात, बारात और विवाह तक, आपकी उपस्थिति ही हमारे लिए सबसे बड़ा उपहार है।",
     "We are overjoyed to invite our dearest family and friends to Chandigarh this January as Anshul and Kishika begin their life together. From the Baraat to the wedding itself, your presence is the greatest gift we could ask for.":
         "इस जनवरी, जब अंशुल और किशिका अपने जीवन की नई शुरुआत कर रहे हैं, हम अपने प्रिय परिवारजनों और मित्रों को हर्षपूर्वक चंडीगढ़ आमंत्रित करते हैं। बारात से लेकर विवाह तक, आपकी उपस्थिति ही हमारे लिए सबसे बड़ा उपहार है।",
-    "With love, the Chauhan and Goyal families": "सप्रेम, चौहान एवं गोयल परिवार",
+    "With love, Geeta and Rajendra Kumar Chauhan": "सप्रेम, गीता एवं राजेंद्र कुमार चौहान",
     # the celebrations
     "The celebrations": "समारोह",
     "Five celebrations over two days, from the Haldi to the wedding.": "दो दिनों में पाँच समारोह, हल्दी से विवाह तक।",
@@ -404,7 +407,7 @@ def main_link(html):
     return swap(html, '<html lang="en" data-side="a">', '<html lang="en" data-side="a" data-invited-by="Main link (/rsvp)">', 1)
 
 
-write("rsvp", main_link(anshul_side(shared(SOURCE, "a", "rsvp"))))
+write("rsvp", main_link(anshul_side(shared(SOURCE, "a", "rsvp"), bhaat=False)))
 write("k/rsvp", from_her_parents(without_travel(kishika_side(shared(SOURCE, "k", "k/rsvp")))))
 write("k/rsvp-full", kishika_side(shared(SOURCE, "k", "k/rsvp-full")))
 write("k/rsvp-wedding", from_her_parents(kishika_wedding(kishika_side(shared(SOURCE, "k", "k/rsvp-wedding")))))
