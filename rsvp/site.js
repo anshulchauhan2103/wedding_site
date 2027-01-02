@@ -86,11 +86,14 @@
       svg.querySelector('.env-fill').setAttribute('d', fill);
       svg.querySelector('.env-line').setAttribute('d', lines);
     });
+    env.style.setProperty('--crown-y', Math.round(outer.top + (outer.spring - outer.top) * 0.5) + 'px');
     const seal = Math.round(Math.min(Math.max(W * 0.36, 132), 190));
-    const sealY = Math.round(Math.max(H * 0.545, outer.spring + seal));
+    // the seal sits below the Ganesha, शुभ विवाह and the shloka, even on short screens
+    const vivah = $('.env-vivah', env);
+    const textEnd = vivah ? vivah.getBoundingClientRect().bottom - env.getBoundingClientRect().top : 0;
+    const sealY = Math.round(Math.max(H * 0.545, outer.spring + seal, textEnd + seal / 2 + 6));
     env.style.setProperty('--seal', seal + 'px');
     env.style.setProperty('--seal-y', sealY + 'px');
-    env.style.setProperty('--crown-y', Math.round(outer.top + (outer.spring - outer.top) * 0.5) + 'px');
   }
 
   /* ---------------- Background music: starts with the tap that opens the envelope ---------------- */
@@ -182,7 +185,9 @@
   if (env) {
     if (html.classList.contains('env-on')) {
       layoutEnvelope();
-      fontsReady.then(() => requestAnimationFrame(() => env.classList.add('is-ready')));
+      fontsReady.then(() => { layoutEnvelope(); requestAnimationFrame(() => env.classList.add('is-ready')); });
+      const g = $('.env-ganesh', env);
+      if (g && !g.complete) g.addEventListener('load', layoutEnvelope);
     } else {
       env.hidden = true;
     }

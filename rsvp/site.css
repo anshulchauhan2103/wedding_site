@@ -144,10 +144,11 @@ html.env-seen .env { display: none; }
 .env-copy { position: absolute; inset: 0; z-index: 4; pointer-events: none; text-align: center; opacity: 0; transition: opacity 1s ease .15s; }
 .env.is-ready .env-copy { opacity: 1; }
 .env.is-pressed .env-copy { opacity: 0; transition: opacity .28s ease; }
-.env-vivah { position: absolute; left: 0; right: 0; top: calc(var(--crown-y, 18%) - 30px); display: flex; flex-direction: column; align-items: center; padding: 0 10%; }
+.env-vivah { position: absolute; left: 0; right: 0; top: calc(var(--crown-y, 18%) - 80px); display: flex; flex-direction: column; align-items: center; padding: 0 10%; }
 .orn { display: flex; align-items: center; gap: 10px; color: var(--gold-2); }
 .orn i { width: 46px; height: 1px; background: currentColor; opacity: .75; }
 .orn svg { width: 18px; height: 18px; }
+.env-ganesh { width: 70px; height: auto; margin-bottom: 2px; filter: drop-shadow(0 0 6px rgba(223, 195, 140, .25)); }
 .vivah-word { margin-top: 12px; font: 400 clamp(40px, 12vw, 58px)/1.15 var(--deva); color: var(--gold-2); letter-spacing: .02em; }
 .vivah-swash { width: 150px; height: 26px; margin-top: -6px; color: var(--gold-2); }
 .shloka { margin: 10px 0 14px; font: 400 clamp(13px, 3.7vw, 17px)/1.75 var(--deva); color: rgba(239, 230, 212, .92); }
