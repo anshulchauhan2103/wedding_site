@@ -100,10 +100,10 @@ def anshul_side(html):
 
 
 def kishika_side(html):
-    # her grandparents just above her name (her parents stay below it)
-    html = swap(html, '<p class="f-name" aria-hidden="true">Kishika</p>',
-                '<p class="f-par f-par--gp">granddaughter of <span>Late&nbsp;Er.&nbsp;Lajpat&nbsp;Rai&nbsp;Goyal</span> &amp; <span>Mrs.&nbsp;Veena&nbsp;Goyal</span></p>\n'
-                '      <p class="f-name" aria-hidden="true">Kishika</p>', 1)
+    # her grandparents just under her name, above her parents
+    html = swap(html, '<p class="f-name" aria-hidden="true">Kishika</p>\n',
+                '<p class="f-name" aria-hidden="true">Kishika</p>\n'
+                '      <p class="f-par f-par--gp">granddaughter of <span>Late&nbsp;Er.&nbsp;Lajpat&nbsp;Rai&nbsp;Goyal</span> &amp; <span>Mrs.&nbsp;Veena&nbsp;Goyal</span></p>\n', 1)
     # "11:00 am" -> "11:00 am onwards" on every event time
     html = resub(html, r'(</span>\d{1,2}:\d\d [ap]m)(</span></time>)', r'\1 onwards\2', "event times", expect=4)
     # drop the Baraat stop, then re-alternate the remaining stops left/right
